@@ -12,7 +12,9 @@
           "waterCups": 3.0,
           "mood": 2,
           "steps": 3500,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -18,
@@ -21,7 +23,9 @@
           "waterCups": 3.5,
           "mood": 2,
           "steps": 3600,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -17,
@@ -30,7 +34,9 @@
           "waterCups": 3.5,
           "mood": 2,
           "steps": 2900,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -16,
@@ -39,7 +45,9 @@
           "waterCups": 4.0,
           "mood": 3,
           "steps": 4000,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -15,
@@ -48,7 +56,9 @@
           "waterCups": 3.0,
           "mood": 2,
           "steps": 3300,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -14,
@@ -57,7 +67,9 @@
           "waterCups": 2.5,
           "mood": 2,
           "steps": 3700,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -13,
@@ -66,7 +78,9 @@
           "waterCups": 4.0,
           "mood": 2,
           "steps": 3400,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -12,
@@ -75,7 +89,9 @@
           "waterCups": 2.0,
           "mood": 2,
           "steps": 3700,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -11,
@@ -84,7 +100,9 @@
           "waterCups": 2.0,
           "mood": 3,
           "steps": 2300,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -10,
@@ -93,7 +111,9 @@
           "waterCups": 2.5,
           "mood": 2,
           "steps": 4500,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -9,
@@ -102,7 +122,9 @@
           "waterCups": 2.5,
           "mood": 2,
           "steps": 3700,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -8,
@@ -111,7 +133,9 @@
           "waterCups": 3.5,
           "mood": 2,
           "steps": 2200,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -7,
@@ -120,7 +144,9 @@
           "waterCups": 2.5,
           "mood": 3,
           "steps": 2200,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -6,
@@ -129,7 +155,9 @@
           "waterCups": 2.5,
           "mood": 3,
           "steps": 4500,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -5,
@@ -138,7 +166,9 @@
           "waterCups": 2.0,
           "mood": 2,
           "steps": 4200,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -4,
@@ -147,7 +177,9 @@
           "waterCups": 3.0,
           "mood": 3,
           "steps": 3700,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -3,
@@ -156,7 +188,9 @@
           "waterCups": 2.5,
           "mood": 2,
           "steps": 4700,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -2,
@@ -165,7 +199,9 @@
           "waterCups": 3.0,
           "mood": 3,
           "steps": 3600,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": -1,
@@ -174,7 +210,9 @@
           "waterCups": 3.0,
           "mood": 3,
           "steps": 4400,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": true
         },
         {
           "offset": 0,
@@ -183,7 +221,9 @@
           "waterCups": 3.0,
           "mood": 2,
           "steps": 5100,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "restore",
+          "adviceCompleted": false
         }
       ]
     },
@@ -199,7 +239,9 @@
           "waterCups": 5.0,
           "mood": 4,
           "steps": 5500,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -18,
@@ -208,7 +250,9 @@
           "waterCups": 4.5,
           "mood": 4,
           "steps": 4300,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -17,
@@ -217,7 +261,9 @@
           "waterCups": 6.0,
           "mood": 3,
           "steps": 3200,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -16,
@@ -226,7 +272,9 @@
           "waterCups": 5.0,
           "mood": 3,
           "steps": 3800,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -15,
@@ -235,7 +283,9 @@
           "waterCups": 5.0,
           "mood": 4,
           "steps": 5600,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -14,
@@ -244,7 +294,9 @@
           "waterCups": 6.0,
           "mood": 3,
           "steps": 5600,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -13,
@@ -253,7 +305,9 @@
           "waterCups": 4.0,
           "mood": 3,
           "steps": 3800,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -12,
@@ -262,7 +316,9 @@
           "waterCups": 5.0,
           "mood": 4,
           "steps": 3500,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -11,
@@ -271,7 +327,9 @@
           "waterCups": 6.0,
           "mood": 4,
           "steps": 3000,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -10,
@@ -280,7 +338,9 @@
           "waterCups": 4.0,
           "mood": 4,
           "steps": 3800,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -9,
@@ -289,7 +349,9 @@
           "waterCups": 5.5,
           "mood": 4,
           "steps": 4200,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -8,
@@ -298,7 +360,9 @@
           "waterCups": 4.0,
           "mood": 3,
           "steps": 5900,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -7,
@@ -307,7 +371,9 @@
           "waterCups": 4.0,
           "mood": 3,
           "steps": 3400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -6,
@@ -316,7 +382,9 @@
           "waterCups": 4.0,
           "mood": 3,
           "steps": 5000,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -5,
@@ -325,7 +393,9 @@
           "waterCups": 5.0,
           "mood": 4,
           "steps": 3800,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -4,
@@ -334,7 +404,9 @@
           "waterCups": 4.5,
           "mood": 3,
           "steps": 4400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -3,
@@ -343,7 +415,9 @@
           "waterCups": 4.5,
           "mood": 4,
           "steps": 3000,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -2,
@@ -352,7 +426,9 @@
           "waterCups": 5.0,
           "mood": 3,
           "steps": 5600,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": -1,
@@ -361,7 +437,9 @@
           "waterCups": 5.0,
           "mood": 4,
           "steps": 5300,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": true
         },
         {
           "offset": 0,
@@ -370,7 +448,9 @@
           "waterCups": 5.0,
           "mood": 3,
           "steps": 5400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "move",
+          "adviceCompleted": false
         }
       ]
     },
@@ -386,7 +466,9 @@
           "waterCups": 7.0,
           "mood": 4,
           "steps": 8900,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -18,
@@ -395,7 +477,9 @@
           "waterCups": 8.5,
           "mood": 4,
           "steps": 11000,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -17,
@@ -404,7 +488,9 @@
           "waterCups": 8.0,
           "mood": 4,
           "steps": 9400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -16,
@@ -413,7 +499,9 @@
           "waterCups": 7.5,
           "mood": 4,
           "steps": 10100,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -15,
@@ -422,7 +510,9 @@
           "waterCups": 8.5,
           "mood": 4,
           "steps": 8600,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -14,
@@ -431,7 +521,9 @@
           "waterCups": 8.0,
           "mood": 4,
           "steps": 8100,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -13,
@@ -440,7 +532,9 @@
           "waterCups": 9.0,
           "mood": 5,
           "steps": 9300,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -12,
@@ -449,7 +543,9 @@
           "waterCups": 7.5,
           "mood": 4,
           "steps": 9800,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -11,
@@ -458,7 +554,9 @@
           "waterCups": 8.0,
           "mood": 4,
           "steps": 11400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -10,
@@ -467,7 +565,9 @@
           "waterCups": 9.0,
           "mood": 4,
           "steps": 9700,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -9,
@@ -476,7 +576,9 @@
           "waterCups": 9.0,
           "mood": 4,
           "steps": 9400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -8,
@@ -485,7 +587,9 @@
           "waterCups": 9.0,
           "mood": 4,
           "steps": 10600,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -7,
@@ -494,7 +598,9 @@
           "waterCups": 9.0,
           "mood": 5,
           "steps": 9500,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -6,
@@ -503,7 +609,9 @@
           "waterCups": 7.5,
           "mood": 5,
           "steps": 9900,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -5,
@@ -512,7 +620,9 @@
           "waterCups": 8.5,
           "mood": 5,
           "steps": 10000,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -4,
@@ -521,7 +631,9 @@
           "waterCups": 7.0,
           "mood": 4,
           "steps": 9800,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -3,
@@ -530,7 +642,9 @@
           "waterCups": 8.0,
           "mood": 5,
           "steps": 11400,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -2,
@@ -539,7 +653,9 @@
           "waterCups": 8.5,
           "mood": 4,
           "steps": 10700,
-          "lateNight": true
+          "lateNight": true,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": -1,
@@ -548,7 +664,9 @@
           "waterCups": 8.0,
           "mood": 4,
           "steps": 8300,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": true
         },
         {
           "offset": 0,
@@ -557,7 +675,9 @@
           "waterCups": 9.0,
           "mood": 5,
           "steps": 9500,
-          "lateNight": false
+          "lateNight": false,
+          "adviceFocus": "maintain",
+          "adviceCompleted": false
         }
       ]
     }

@@ -10,6 +10,10 @@ struct Persona: Codable, Identifiable, Equatable {
         var mood: Int
         var steps: Int
         var lateNight: Bool
+        /// 该天已经生成过的建议方向（往日默认有）
+        var adviceFocus: String?
+        /// 该天是否已完成打卡（往日默认完成）
+        var adviceCompleted: Bool?
     }
 
     var id: String

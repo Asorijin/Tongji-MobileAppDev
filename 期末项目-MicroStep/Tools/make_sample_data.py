@@ -19,6 +19,7 @@ PERSONAS = [
         "id": "student",
         "name": "熬夜备考学生",
         "summary": "23 岁 · 期末周 · 每天图书馆 9 小时",
+        "focus": "restore",
         "profile": {
             "sleepHours": (5.2, 6.4),
             "sedentaryHours": (8.5, 11.0),
@@ -32,6 +33,7 @@ PERSONAS = [
         "id": "intern",
         "name": "久坐实习新人",
         "summary": "24 岁 · 产品实习 · 通勤地铁 + 一天会议",
+        "focus": "move",
         "profile": {
             "sleepHours": (6.6, 7.4),
             "sedentaryHours": (9.0, 11.5),
@@ -45,6 +47,7 @@ PERSONAS = [
         "id": "balanced",
         "name": "规律作息用户",
         "summary": "26 岁 · 固定作息 · 每天步行通勤",
+        "focus": "maintain",
         "profile": {
             "sleepHours": (7.4, 8.3),
             "sedentaryHours": (3.5, 6.0),
@@ -57,7 +60,7 @@ PERSONAS = [
 ]
 
 
-def make_days(profile):
+def make_days(profile, focus):
     days = []
     for offset in range(-19, 1):
         days.append(
@@ -69,6 +72,9 @@ def make_days(profile):
                 "mood": random.randint(*profile["mood"]),
                 "steps": random.randrange(profile["steps"][0], profile["steps"][1], 100),
                 "lateNight": random.random() < profile["lateNightProb"],
+                # 往日数据默认“已生成建议 + 已完成”，今天保持待完成
+                "adviceFocus": focus,
+                "adviceCompleted": offset < 0,
             }
         )
     return days
@@ -82,7 +88,7 @@ def main():
                 "id": persona["id"],
                 "name": persona["name"],
                 "summary": persona["summary"],
-                "days": make_days(persona["profile"]),
+                "days": make_days(persona["profile"], persona["focus"]),
             }
         )
     out = Path(__file__).resolve().parent.parent / "MicroStep" / "Resources" / "sample_data.json"

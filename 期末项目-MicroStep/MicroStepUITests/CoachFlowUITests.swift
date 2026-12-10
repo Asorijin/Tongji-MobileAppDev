@@ -159,4 +159,18 @@ final class CoachFlowUITests: XCTestCase {
             "取消打卡后没有回到待完成"
         )
     }
+
+    func testDeveloperModeShowsStoredAdviceAfterDateSwitch() {
+        let app = launch()
+        app.tabBars.buttons["我的"].tap()
+        let toggle = app.buttons["developer-mode-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+        toggle.tap()
+        app.tabBars.buttons["今日"].tap()
+        let back = app.buttons["day-back"]
+        XCTAssertTrue(back.waitForExistence(timeout: 10))
+        back.tap()
+        XCTAssertTrue(app.staticTexts["advice-title"].waitForExistence(timeout: 5), "切换日期后没有显示已有建议")
+    }
 }

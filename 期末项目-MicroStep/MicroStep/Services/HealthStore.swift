@@ -86,10 +86,15 @@ final class HealthStore: ObservableObject {
                 steps: day.steps,
                 lateNight: day.lateNight
             )
-            if day.offset < 0 {
-                // 往日数据视为已经完成过打卡，并保留当天的建议方向
-                entry.adviceCompleted = true
+            if let focus = day.adviceFocus {
+                entry.adviceFocus = focus
+            } else if day.offset < 0 {
                 entry.adviceFocus = AdviceEngine.ruleBasedFocus(entries: built + [entry], today: date).rawValue
+            }
+            if let completed = day.adviceCompleted {
+                entry.adviceCompleted = completed
+            } else if day.offset < 0 {
+                entry.adviceCompleted = true
             }
             built.append(entry)
         }

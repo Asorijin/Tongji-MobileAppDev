@@ -65,12 +65,10 @@ struct TodayView: View {
             }
             .onChange(of: env.store.activePersonaID) { _, _ in
                 loadDraft()
-                advice = nil
                 env.speech.stop()
             }
             .onChange(of: env.dayOffset) { _, _ in
                 loadDraft()
-                advice = nil
                 env.speech.stop()
             }
             .sheet(isPresented: $showHistory) {
