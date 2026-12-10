@@ -95,21 +95,19 @@ struct TodayView: View {
                 Text(greeting)
                     .font(.title2.weight(.bold))
                 Spacer()
-                if streak > 0 {
-                    Button {
-                        showHistory = true
-                    } label: {
-                        Label("\(streak) 天", systemImage: "flame.fill")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(Theme.amber.opacity(0.18)))
-                            .foregroundStyle(Theme.amber)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("streak-badge")
-                    .accessibilityHint("查看往日记录")
+                Button {
+                    showHistory = true
+                } label: {
+                    Label("\(streak) 天", systemImage: "flame.fill")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Theme.amber.opacity(0.18)))
+                        .foregroundStyle(Theme.amber)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("streak-badge")
+                .accessibilityHint("查看往日记录")
             }
             Text(env.currentDay.formatted(.dateTime.month().day().weekday(.wide).locale(Locale(identifier: "zh_CN"))))
                 .font(.subheadline)

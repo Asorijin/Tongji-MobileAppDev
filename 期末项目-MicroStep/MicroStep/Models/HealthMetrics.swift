@@ -19,10 +19,8 @@ enum HealthMetrics {
             uniquingKeysWith: { first, _ in first }
         )
         var cursor = calendar.startOfDay(for: today)
-        if byDay[cursor]?.adviceCompleted != true {
-            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: cursor) else { return 0 }
-            cursor = yesterday
-        }
+        // 当天没有打卡（或没完成）时直接为 0，避免显示成“昨天的连续天数”
+        guard byDay[cursor]?.adviceCompleted == true else { return 0 }
         var count = 0
         while let entry = byDay[cursor], entry.adviceCompleted {
             count += 1
