@@ -234,7 +234,7 @@ DailyEntry[] ──HealthMetrics.modelFeatures──▶ [7 个 Double]
 
 **实现**：`Services/HealthStore.swift`、`Models/DailyEntry.swift`
 
-**原理**：`Codable` + 原子写（`Data.write(options: .atomic)`）；读失败或文件不存在时用内置档案兜底；`-uiTestReset` 启动参数用于 UI 测试清空。
+**原理**：`Codable` + 原子写（`Data.write(options: .atomic)`）；读失败或文件不存在时用内置档案兜底；启动时会把早于今天的记录补齐“已完成 + 建议方向”（老存档同样适用）；`-uiTestReset` 启动参数用于 UI 测试清空。
 
 **边界与测试**：文件损坏时回退到默认档案；UI 测试用 `-uiTestReset` 保证起点一致。
 

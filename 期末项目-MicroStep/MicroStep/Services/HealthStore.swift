@@ -116,6 +116,29 @@ final class HealthStore: ObservableObject {
         }
         entries = persisted.entries.sorted { $0.day < $1.day }
         activePersonaID = persisted.activePersonaID
+        backfillPastDays()
+    }
+
+    /// 往日记录一律视为“已生成建议 + 已完成”：
+    /// 老存档（或从旧版本升级）里的过去日期补齐完成状态与建议方向。
+    private func backfillPastDays() {
+        let today = calendar.startOfDay(for: Date())
+        var changed = false
+        for index in entries.indices where entries[index].day < today {
+            if entries[index].adviceFocus == nil {
+                let focus = AdviceEngine.ruleBasedFocus(
+                    entries: Array(entries.prefix(index + 1)),
+                    today: entries[index].day
+                )
+                entries[index].adviceFocus = focus.rawValue
+                changed = true
+            }
+            if !entries[index].adviceCompleted {
+                entries[index].adviceCompleted = true
+                changed = true
+            }
+        }
+        if changed { save() }
     }
 
     private func save() {
