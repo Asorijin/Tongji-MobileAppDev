@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// 结构化字段编辑界面：识别结果的人工校正入口（Human-in-the-Loop）。
 struct CardEditView: View {
@@ -7,6 +10,7 @@ struct CardEditView: View {
 
     @State private var draft: CardDraft
     private let isNew: Bool
+    private let onSaved: ((UUID) -> Void)?
 
     @State private var name: String
     @State private var company: String
@@ -22,10 +26,12 @@ struct CardEditView: View {
     @State private var notes: String
     @State private var selectedTagIDs: Set<UUID>
     @State private var newTagName = ""
+    @State private var showRawText = false
 
-    init(draft: CardDraft, isNew: Bool) {
+    init(draft: CardDraft, isNew: Bool, onSaved: ((UUID) -> Void)? = nil) {
         self._draft = State(initialValue: draft)
         self.isNew = isNew
+        self.onSaved = onSaved
         let card = draft.card
         _name = State(initialValue: card.name ?? "")
         _company = State(initialValue: card.company ?? "")
@@ -45,12 +51,29 @@ struct CardEditView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let data = draft.originalImageData ?? draft.processedImageData,
+                   let image = UIImage(data: data) {
+                    Section("名片图像") {
+                        OCRImageOverlay(image: image, blocks: draft.ocrBlocks)
+                            .accessibilityIdentifier("edit-card-image")
+                        if !draft.ocrBlocks.isEmpty {
+                            Text("已高亮 \(draft.ocrBlocks.count) 处识别文字")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .accessibilityIdentifier("ocr-highlight-count")
+                        }
+                    }
+                }
+
                 if let raw = draft.rawOCRText, !raw.isEmpty {
-                    Section("识别原文") {
-                        Text(raw)
-                            .font(.footnote.monospaced())
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("raw-ocr-text")
+                    // 折叠展示：卡面与字段优先出现在首屏，需要时再展开全文。
+                    Section {
+                        DisclosureGroup("识别原文", isExpanded: $showRawText) {
+                            Text(raw)
+                                .font(.footnote.monospaced())
+                                .foregroundStyle(.secondary)
+                                .accessibilityIdentifier("raw-ocr-text")
+                        }
                     }
                 }
 
@@ -188,12 +211,66 @@ struct CardEditView: View {
             }
         }
         if let raw = draft.rawOCRText { card.rawOCRText = raw }
+        if let quad = draft.quad { card.quad = quad }
 
         if isNew {
             environment.store.add(card)
         } else {
             environment.store.update(card)
         }
+        onSaved?(card.id)
         dismiss()
+    }
+}
+
+/// 卡面 + OCR 文本块高亮。
+///
+/// Vision 的 `boundingBox` 是左下原点的归一化坐标；这里按 `scaledToFit` 计算实际绘制矩形，
+/// 再翻转 y 轴，保证不同图片宽高比下高亮框都与文字对齐。
+struct OCRImageOverlay: View {
+    let image: UIImage
+    let blocks: [OCRTextBlock]
+
+    var body: some View {
+        GeometryReader { geometry in
+            let rect = Self.fittedRect(for: image.size, in: geometry.size)
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+
+                ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+                    if let box = block.boundingBox {
+                        Rectangle()
+                            .fill(Color.orange.opacity(0.22))
+                            .overlay(Rectangle().stroke(Color.orange, lineWidth: 1))
+                            .frame(width: box.width * rect.width, height: box.height * rect.height)
+                            .position(
+                                x: rect.minX + box.midX * rect.width,
+                                y: rect.minY + (1 - box.midY) * rect.height
+                            )
+                            .accessibilityElement()
+                            .accessibilityIdentifier("ocr-highlight-\(index)")
+                    }
+                }
+            }
+        }
+        .frame(height: 180)
+        .clipped()
+    }
+
+    /// 与 `Image.scaledToFit` 等价的绘制矩形（居中留白）。
+    static func fittedRect(for imageSize: CGSize, in container: CGSize) -> CGRect {
+        guard imageSize.width > 0, imageSize.height > 0,
+              container.width > 0, container.height > 0 else { return .zero }
+        let scale = min(container.width / imageSize.width, container.height / imageSize.height)
+        let size = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
+        return CGRect(
+            x: (container.width - size.width) / 2,
+            y: (container.height - size.height) / 2,
+            width: size.width,
+            height: size.height
+        )
     }
 }

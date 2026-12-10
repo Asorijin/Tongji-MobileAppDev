@@ -12,19 +12,39 @@
 
 | 层 | 运行环境 | 用例数 | 状态 |
 | --- | --- | --- | --- |
-| 解析器单元测试（`FieldParserTests`） | 任意（Windows `swift test` / iOS 模拟器） | 26 | ✅ 本地已通过 |
-| 数据集字段准确率（`FixtureParserTests`） | 任意 | 3 | ✅ 本地已通过 |
-| vCard 导出（`VCardExporterTests`） | 任意 | 6 | ✅ 本地已通过 |
-| 数据层（`CardStoreTests`） | 任意 / iOS 模拟器 | 12 | ✅ 本地已通过 |
-| 扫描关闭规则（`ScannerDismissalTests`） | 任意 | 4 | ✅ 本地已通过 |
-| OCR / 区域检测（`OCRServiceTests`、`ImageCorrectionTests`） | 仅 iOS 模拟器（Vision / UIKit） | 6 | ✅ CI 运行 5、6、7、8、9、10、11、12、13、14、15、16 均真实通过（3 + 3） |
-| OCR 端到端准确率（`VisionAccuracyTests`，B 层） | 仅 iOS 模拟器（Vision） | 1（40 张 × 11 字段） | ✅ CI 运行 7、8、9、10、11、12、13、14、15、16 真实通过（40/40 张完成识别，虚构 0，字段级 429/440 = 97.5%；运行 6、7、8、9、10、11、12、13、14、15、16 数字与逐卡结果相同） |
-| UI 路径（`ExceptionPathUITests` + `CardListUITests`） | 仅 iOS 模拟器 | 5 + 8 | ✅ CI 运行 7、8、9、10、11、12、13、14、15、16：13/13 全部通过（名片夹 8/8、异常路径 5/5） |
+| 解析器单元测试（`FieldParserTests`） | 任意（Windows `swift test` / iOS 模拟器） | 35 | ✅ 2026-12-10 iOS 模拟器 35/35（Week 7 返修新增 9 例） |
+| 数据集字段准确率（`FixtureParserTests`） | 任意 | 3 | ✅ 2026-12-10 iOS 模拟器 3/3 |
+| vCard 导出（`VCardExporterTests`） | 任意 | 6 | ✅ 2026-12-10 iOS 模拟器 6/6 |
+| 数据层（`CardStoreTests`） | 任意 / iOS 模拟器 | 14 | ✅ 2026-12-10 iOS 模拟器 14/14（Week 7 新增搜索与旧存档用例） |
+| 扫描关闭规则（`ScannerDismissalTests`） | 任意 | 4 | ✅ 2026-12-10 iOS 模拟器 4/4 |
+| OCR / 区域检测（`OCRServiceTests`、`ImageCorrectionTests`） | 仅 iOS 模拟器（Vision / UIKit） | 8（4 + 4） | ✅ 2026-12-10 iOS 模拟器 8/8（新增 detect 与「确认四角后 OCR」用例） |
+| OCR 端到端准确率（`VisionAccuracyTests`，B 层） | 仅 iOS 模拟器（Vision） | 1（40 张 × 11 字段） | ✅ 2026-12-10 iOS 27.2 实测：40/40 张完成识别，虚构 0，字段级 415/440 = 94.3%；**同机未修改 HEAD 基线 414/440 = 94.1%**。旧 CI（iOS 18.5）为 429/440 = 97.5%，环境不同，不直接对比 |
+| UI 路径（`ExceptionPathUITests` + `CardListUITests`） | 仅 iOS 模拟器 | 6 + 10 | ✅ 2026-12-10 iOS 27.2 模拟器 16/16（名片夹 10/10、异常路径 6/6） |
 
 本地 Windows 结果（2026-11-01）：`swift test` **51/51 通过**（领域 39 + 数据 12）；
 领域 39 = `FieldParserTests` 26 + `FixtureParserTests` 3 + `VCardExporterTests` 6 + `ScannerDismissalTests` 4。
 2026-11-01 稍早的基线为 48/48（当时 `FieldParserTests` 为 23 例），2026-10-31 为 44/44。
-模拟器与 CI 结果以 GitHub Actions 运行记录为准，本文件只引用真实运行结果。
+**Week 7 返修后的 Windows `swift test` 未在本机重跑**（本机为 macOS）；新增的
+`FieldParserTests` / `CardStoreTests` 用例不依赖 UIKit，可在 Windows 复用，但这里不写未跑过的结论。
+模拟器与 CI 结果以真实运行记录为准，本文件只引用真实运行结果。
+
+### 1.1 Week 7 返修新增 / 变更用例（2026-12-10）
+
+| 审核意见 | 新增或变更用例 | 结果 |
+| --- | --- | --- |
+| B #1 照片库空白页 | `ExceptionPathUITests.testPhotoLibraryImportPresentsPicker`（断言系统「照片」选择器出现） | ✅ |
+| A-3 / B #2 / C F1–F3 边界确认与切边 | `ImageCorrectionTests.testDetectReturnsQuadWithoutWarping`；扫描 UI 用例统一先点 `scan-confirm-crop` | ✅ |
+| A-4 / B #2 / C F1 卡面与 OCR 高亮 | `testSaveAfterRecognitionAddsCard` 断言 `edit-card-image`、`ocr-highlight-count` | ✅ |
+| C F4 详情原图与识别原文 | 同上断言 `detail-original-image`；详情页新增 `detail-raw-ocr-text`（折叠） | ✅ |
+| A-1 / B #3 标签拼写、邮箱 o/0、TLD | `FieldParserTests`：`testFuzzyEnglishAddressLabelIsRecognized`、`testFuzzyLabelDoesNotMatchUnrelatedLongWord`、`testEmailLocalPartOConfusableIsCorrected`、`testEmailLocalPartConfusableDoesNotCorruptRealWords`、`testEmailDomainLabelIsCorrected`、`testWebsiteDomainLabelIsCorrected`、`testDomainCorrectionLeavesUnknownDomainUntouched` | ✅ |
+| A-2 号码重排 / 末四位搜索 | `FieldParserTests.testPlusOneNumberUsesKnownCountryCode`、`testOtherKnownCountryCodeKeepsCode`；`CardStoreTests.testSearchNormalizesPhoneDigits` | ✅ |
+| A-5 / B #4 保存后进入详情 | `testSaveAfterRecognitionAddsCard` 改为断言 `名片详情` 与 `detail-name`，保存提示 `save-success-banner` | ✅ |
+| C F5 空标签筛选 | `CardListUITests.testEmptyTagFilterCanBeCleared` | ✅ |
+| A 其他观察：VCF NOTE | `VCardExporterTests.testRawOCRTextIsNotExportedAsNoteWhenNotesAreEmpty` | ✅ |
+| 旧存档兼容（`quad` 可选键） | `CardStoreTests.testLegacyStoreWithoutQuadStillLoads` | ✅ |
+
+全量：`CamCardCloneTests` 57 + `CamCardDataTests` 14 + `CamCardCloneUITests` 16 = **87/87**；
+命令与日志见 `docs/ai-collaboration-log.md` §2.27。
 
 CI 运行 2（[41229690851](https://github.com/Asorijin/Tongji-MobileAppDev/actions/runs/41229690851)，commit `96ab470`）的真实结果：
 
@@ -525,19 +545,21 @@ CI 运行 16（[41301338809](https://github.com/Asorijin/Tongji-MobileAppDev/act
 
 | 断言 | 测试 |
 | --- | --- |
-| 从相册导入 → 进入识别流程 | 👤 人工清单（系统照片选择器） |
-| 照片库取消 | 👤 人工清单 |
-| 选图确认 | 📄 位于系统照片选择器界面，选图后直接进入识别（`spec.md` §9-9） |
+| 照片库入口必须弹出系统选择器（不得空白页） | ✅ `ExceptionPathUITests.testPhotoLibraryImportPresentsPicker`（2026-12-10，断言 `照片` 导航栏与 `S08-photo-picker` 截图） |
+| 从相册选图 → 边界确认页 → 识别 | 👤 选图后的系统相册交互需真机人工验证；边界确认页由 UI 用例覆盖 |
+| 照片库取消 | ✅ `testPhotoLibraryImportPresentsPicker` 关闭选择器后回到扫描选择页 |
+| 选图确认 | 📄 选图后进入 App 内边界确认页（`scan-confirm-crop`），再校正识别 |
 | 导入图像的解码与校正 | ✅ `ImageCorrectionTests`（CI 运行 5、6、7，3/3）、`ExceptionPathUITests.testFixtureImagesAreDecodable`（CI 运行 5、6、7 均通过） |
 
 ### T06 — Card Boundary Detection
 
 | 断言 | 测试 |
 | --- | --- |
-| 倾斜名片（C03_tilt）能检测到名片四边形（非整图回退） | ✅ `ImageCorrectionTests.testDetectsTiltedCardQuad`（CI 运行 5、6、7 均通过） |
-| 模拟器支持的 UIKit 方向归一 | ✅ `ImageCorrectionTests.testOrientedImageIsNormalized`（CI 运行 5、6、7 均通过） |
-| 无法解码输入的错误处理 | ✅ `ImageCorrectionTests.testUnreadableDataThrows`（CI 运行 5、6、7 均通过） |
-| 在 UI 中「显示检测结果」 | 复刻实现不单独展示边界框（自动校正后直接识别），差距记录于 `docs/spec.md` §9 第 3 条 |
+| 倾斜名片（C03_tilt）能检测到名片四边形（非整图回退） | ✅ `ImageCorrectionTests.testDetectsTiltedCardQuad`（2026-12-10 复跑通过） |
+| 只检测不裁剪的边界结果（原图 + 归一化四角） | ✅ `ImageCorrectionTests.testDetectReturnsQuadWithoutWarping`（Week 7 新增） |
+| 模拟器支持的 UIKit 方向归一 | ✅ `ImageCorrectionTests.testOrientedImageIsNormalized` |
+| 无法解码输入的错误处理 | ✅ `ImageCorrectionTests.testUnreadableDataThrows` |
+| UI 中显示检测结果、四角可拖动、可重新选择/确认 | ✅ 扫描 UI 用例统一经过 `scan-confirm-crop`；截图 `S09-boundary-confirm`；规格 §4.3 |
 
 ### T07 — OCR
 
@@ -545,13 +567,14 @@ CI 运行 16（[41301338809](https://github.com/Asorijin/Tongji-MobileAppDev/act
 | --- | --- |
 | 合成中文名片（C01_flat）→ Vision 产生原始文本，包含「朱宏明」「同济大学」 | ✅ `OCRServiceTests.testVisionRecognizesSyntheticChineseCard`（CI 运行 5、6、7 均通过） |
 | OCR 文本流入解析器 → 姓名/公司/手机正确 | ✅ `OCRServiceTests.testRecognizedTextFlowsIntoParser`（CI 运行 5、6、7 均通过） |
-| 非图像数据 → 错误而非崩溃 | ✅ `OCRServiceTests.testUnreadableImageThrows`（CI 运行 5、6、7 均通过） |
+| 非图像数据 → 错误而非崩溃 | ✅ `OCRServiceTests.testUnreadableImageThrows` |
+| 确认四角后校正 → C01 姓名仍可识别（新流程闭环） | ✅ `OCRServiceTests.testConfirmedQuadStillRecognizesC01`（Week 7 新增） |
 
 ### T08 — Structured Extraction
 
 | 断言 | 测试 |
 | --- | --- |
-| 中文/英文/中英双语名片字段分类 | ✅ `FieldParserTests`（26 例，含 C01/C03/C11/C21 样式的固定文本与 OCR 粘连标签样例） |
+| 中文/英文/中英双语名片字段分类 | ✅ `FieldParserTests`（35 例，含 C01/C03/C11/C21 样式的固定文本、OCR 粘连标签与 Week 7 的字符纠错样例） |
 | 40 张数据集逐字段与 Ground Truth 100% 一致 | ✅ `FixtureParserTests.testAllFixturesMatchGroundTruth`（40/40） |
 | 同一输入重复解析结果一致 | ✅ `FixtureParserTests.testEveryFixtureParsesDeterministically` |
 | 老师示例（Dr. David Chen / Professor / School of CS / ABC University） | ✅ `FieldParserTests.testTeacherExampleFromAssignment` |
@@ -579,24 +602,26 @@ CI 运行 16（[41301338809](https://github.com/Asorijin/Tongji-MobileAppDev/act
 
 | 断言 | 测试 |
 | --- | --- |
-| 确认表单可编辑全部字段；修改后保存落库 | ✅ `CardListUITests.testEditNameUpdatesListAndDetail`（CI 运行 7 真实通过，28.750 s；运行 5/6 的两轮失败与修复见 `ai-collaboration-log.md` §2.14/§2.16）+ ✅ `CardStoreTests.testUpdateKeepsIdentityAndMovesValues` |
-| 空字段保持为空、不误填 | ✅ `ExceptionPathUITests.testUnrecognizableImageOffersManualFallback`（CI 运行 5、6、7 均通过） |
+| 确认表单可编辑全部字段；修改后保存落库 | ✅ `CardListUITests.testEditNameUpdatesListAndDetail`（2026-12-10 复跑通过）+ ✅ `CardStoreTests.testUpdateKeepsIdentityAndMovesValues` |
+| 确认页显示卡面 + OCR 文本块高亮 | ✅ `ExceptionPathUITests.testSaveAfterRecognitionAddsCard` 断言 `edit-card-image` / `ocr-highlight-count`；截图 `S05-confirm-form-c01` |
+| 空字段保持为空、不误填 | ✅ `ExceptionPathUITests.testUnrecognizableImageOffersManualFallback`（2026-12-10 通过） |
 | 多值字段按行编辑并拆分 | 🔶 表单规则在 `CardEditView`（代码审查通过）；数据层多值断言 ✅ |
-| 实际识别错误的逐项人工修改 | 👤 人工清单（Week 4 HITL 演示） |
+| 实际识别错误的逐项人工修改 | 👤 人工清单（Week 7 可用 `S05` 对照） |
 
 ### T12 — Save
 
 | 断言 | 测试 |
 | --- | --- |
 | 写入逻辑：新名片插入顶部并持久化 | ✅ `CardStoreTests.testAddInsertsAtTopAndPersists` |
-| 识别 → 确认表单 → 保存 → 返回名片夹 → 新名片出现 | ✅ `ExceptionPathUITests.testSaveAfterRecognitionAddsCard`（CI 运行 5、6、7 均通过；`-scanFixture C01` 端到端；运行 5 该套件 5 例合计 64.233 s，运行 7 该用例 13.292 s） |
-| 保存前取消不写入任何数据 | ✅ `ExceptionPathUITests.testCancellingAfterRecognitionLeavesNoCard`（CI 运行 5、6、7 均通过，反向路径） |
+| 识别 → 边界确认 → 确认表单 → 保存 → **进入新名片详情**（A-5 / B #4） | ✅ `ExceptionPathUITests.testSaveAfterRecognitionAddsCard`（2026-12-10 通过；断言 `名片详情`、`detail-name`、`detail-original-image`、`save-success-banner`） |
+| 保存前取消不写入任何数据 | ✅ `ExceptionPathUITests.testCancellingAfterRecognitionLeavesNoCard`（2026-12-10 通过，反向路径） |
 
 ### T13 — Detail
 
 | 断言 | 测试 |
 | --- | --- |
-| 详情页正确显示全部保存字段（手机/办公/传真/邮箱/网址/地址/邮编/部门） | ✅ `CardListUITests.testDetailShowsAllSavedFields`（CI 运行 5、6、7 均通过）；页面见 `ui-screenshot-comparison.md` S02 |
+| 详情页正确显示全部保存字段（手机/办公/传真/邮箱/网址/地址/邮编/部门） | ✅ `CardListUITests.testDetailShowsAllSavedFields`（2026-12-10 通过）；截图 `S02-card-detail` |
+| 详情页提供名片原图（可点开大图）与识别原文 | ✅ `testSaveAfterRecognitionAddsCard` 断言 `detail-original-image`；截图 `S06-after-save-detail`；原文区块折叠为 `detail-raw-ocr-text` |
 | 空字段不显示 | 🔶 同上（注释行断言 `detail-notes` 不存在；该行在固定示例数据下成立，不是由数据变化触发的动态断言） |
 
 ### T14 — Edit
@@ -612,7 +637,8 @@ CI 运行 16（[41301338809](https://github.com/Asorijin/Tongji-MobileAppDev/act
 | --- | --- |
 | 按姓名 / 公司 / 电话搜索并过滤 | ✅ `CardListUITests.testSearchByNameCompanyAndPhone`（CI 运行 5、6、7 均通过） |
 | 无结果提示；清空后恢复 | ✅ 同上 |
-| 跨字段搜索（姓名/公司/职位/电话/邮箱/传真/地址/部门） | ✅ `CardStoreTests.testSearchAcrossNameCompanyTitlePhoneEmail` |
+| 跨字段搜索（姓名/公司/职位/电话/邮箱/传真/地址/部门/网址） | ✅ `CardStoreTests.testSearchAcrossNameCompanyTitlePhoneEmail` |
+| 号码格式化后仍可按纯数字/末四位命中（A-2） | ✅ `CardStoreTests.testSearchNormalizesPhoneDigits`（Week 7 新增） |
 | 正则字符按字面量处理 | ✅ `CardStoreTests.testSearchTreatsRegexCharactersLiterally` |
 
 ### T16 — Tag
@@ -622,6 +648,7 @@ CI 运行 16（[41301338809](https://github.com/Asorijin/Tongji-MobileAppDev/act
 | 新建标签 → 添加到名片 → 按标签筛选 → 删除标签 | ✅ `CardListUITests.testTagCreateFilterAndDelete`（CI 运行 6 真实通过 89.438 s、运行 7 47.843 s；§2.14 的滚动修复生效）；筛选状态见 `ui-screenshot-comparison.md` S04 |
 | 标签生命周期（去重、创建、删除解除关联） | ✅ `CardStoreTests.testTagLifecycle` |
 | 标签与关联在重启后保持 | ✅ `CardStoreTests.testTagsAndCardsSurviveReload` |
+| 筛选结果为空时可清除筛选，不被空视图遮住（C F5） | ✅ `CardListUITests.testEmptyTagFilterCanBeCleared`（Week 7 新增） |
 
 ### T17 — Delete
 
@@ -629,6 +656,7 @@ CI 运行 16（[41301338809](https://github.com/Asorijin/Tongji-MobileAppDev/act
 | --- | --- |
 | 详情页删除（含确认弹窗）→ 列表不再出现 | ✅ `CardListUITests.testDeleteFromDetailRemovesCard`（CI 运行 5、6、7 均通过） |
 | 删除同时清理图像文件 | ✅ `CardStoreTests.testDeleteRemovesCardAndItsImages` |
+| 列表左滑删除也先确认（A「其他观察」） | ✅ 代码审查：左滑仅设置 `pendingDelete`，由 alert 确认后调用 store；现有删除用例回归通过 |
 | 删除确认取消 | 👤 人工清单（Alert 取消按钮；自动化路径已覆盖确认后的结果） |
 
 ### T18 — Persistence

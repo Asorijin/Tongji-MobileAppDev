@@ -6,7 +6,7 @@ import Vision
 #endif
 
 /// 名片四角（归一化坐标，原点左下，与 Vision / Core Image 一致）。
-public struct CardQuad: Codable, Equatable {
+public struct CardQuad: Codable, Equatable, Hashable {
     public var topLeft: CGPointValue
     public var topRight: CGPointValue
     public var bottomRight: CGPointValue
@@ -27,7 +27,7 @@ public struct CardQuad: Codable, Equatable {
     )
 }
 
-public struct CGPointValue: Codable, Equatable {
+public struct CGPointValue: Codable, Equatable, Hashable {
     public var x: CGFloat
     public var y: CGFloat
     public init(x: CGFloat, y: CGFloat) {
@@ -67,11 +67,42 @@ public enum CorrectionError: Error, LocalizedError {
     }
 }
 
+/// 仅做区域检测的结果：原图（已归一化方向）+ 四角 + 是否检测成功。
+/// 边界确认页先展示它，用户确认后再按四角校正。
+public struct DetectedCardImage {
+    public let originalData: Data
+    public let quad: CardQuad
+    public let detected: Bool
+
+    public init(originalData: Data, quad: CardQuad, detected: Bool) {
+        self.originalData = originalData
+        self.quad = quad
+        self.detected = detected
+    }
+}
+
 /// 名片区域检测与透视校正。
 ///
 /// 优先使用 Vision 矩形检测，自动裁剪 + 透视校正；检测失败时返回原图，
 /// 由用户进入手动调整（见 docs/spec.md §7.3）。
 public enum CardImageCorrector {
+    /// 只检测边界，不裁剪。供边界确认页在 OCR 前展示与拖角。
+    public static func detect(_ data: Data) throws -> DetectedCardImage {
+        #if canImport(UIKit)
+        guard let source = UIImage(data: data)?.normalizedUp(), let cgImage = source.cgImage else {
+            throw CorrectionError.decodeFailed
+        }
+        let quad = CardDetector.detectQuad(in: cgImage)
+        return DetectedCardImage(
+            originalData: encodeJPEG(cgImage),
+            quad: quad ?? .wholeImage,
+            detected: quad != nil
+        )
+        #else
+        throw CorrectionError.decodeFailed
+        #endif
+    }
+
     public static func correct(_ data: Data) throws -> CorrectedImage {
         #if canImport(UIKit)
         guard let source = UIImage(data: data)?.normalizedUp(), let cgImage = source.cgImage else {

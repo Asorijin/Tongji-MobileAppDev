@@ -119,6 +119,30 @@ final class CardStoreTests: XCTestCase {
         XCTAssertEqual(store.search("   ").count, 2, "空白查询返回全部")
     }
 
+    /// 审核反馈 A-2：号码被格式化后，按纯数字/末四位仍须命中。
+    func testSearchNormalizesPhoneDigits() {
+        let store = makeStore()
+        let card = store.add(BusinessCard(name: "赵明宇", mobiles: ["+1 202 555 0105"]))
+        XCTAssertEqual(store.search("0105").map(\.id), [card.id])
+        XCTAssertEqual(store.search("2025550105").map(\.id), [card.id])
+        XCTAssertEqual(store.search("202 555 0105").map(\.id), [card.id])
+        XCTAssertEqual(store.search("+1 202 555 0105").map(\.id), [card.id])
+        XCTAssertTrue(store.search("9999").isEmpty, "不存在的数字不应误命中")
+    }
+
+    /// 新增可选字段（quad）后，旧存档缺少该键必须仍能解码。
+    func testLegacyStoreWithoutQuadStillLoads() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let json = """
+        {"cards":[{"id":"\(UUID().uuidString)","name":"旧名片","mobiles":[],"officePhones":[],"faxes":[],"emails":[],"websites":[],"tagIDs":[],"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}],"tags":[]}
+        """
+        try Data(json.utf8).write(to: directory.appendingPathComponent("store.json"))
+        let store = makeStore()
+        XCTAssertEqual(store.cards.count, 1)
+        XCTAssertEqual(store.cards.first?.name, "旧名片")
+        XCTAssertNil(store.cards.first?.quad)
+    }
+
     func testSearchTreatsRegexCharactersLiterally() {
         let store = makeStore()
         store.add(BusinessCard(name: "A(B)C"))

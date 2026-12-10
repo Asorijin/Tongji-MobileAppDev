@@ -30,6 +30,15 @@ final class ImageCorrectionTests: XCTestCase {
         XCTAssertFalse(corrected.data.isEmpty)
     }
 
+    /// 边界确认页使用只检测不裁剪的接口：返回原图与归一化四角。
+    func testDetectReturnsQuadWithoutWarping() throws {
+        let data = try fixtureData("C03", "tilt")
+        let detected = try CardImageCorrector.detect(data)
+        XCTAssertTrue(detected.detected)
+        XCTAssertNotEqual(detected.quad, .wholeImage)
+        XCTAssertNotNil(UIImage(data: detected.originalData), "原图必须可解码")
+    }
+
     /// 方向校正：EXIF 标注为旋转的图片，校正后必须能正常解码（尺寸不颠倒）。
     func testOrientedImageIsNormalized() throws {
         let source = UIImage(systemName: "rectangle.fill")!

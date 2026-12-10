@@ -179,6 +179,63 @@ final class FieldParserTests: XCTestCase {
         XCTAssertEqual(parser.parse("Mobile: +86 139 0000 0026").mobiles, ["139 0000 0026"])
     }
 
+    // MARK: - 审核反馈：OCR 字符错误容错（A-1 / B #3）
+
+    /// 审核报告 A-1：OCR 把 Address 读成 Adaress，整行不得再带标签进入地址字段。
+    func testFuzzyEnglishAddressLabelIsRecognized() {
+        let fields = parser.parse("Name: David Chen\nAdaress: 1 Example Street")
+        XCTAssertEqual(fields.name, "David Chen")
+        XCTAssertEqual(fields.address, "1 Example Street", "距离 1 的英文标签应被识别并去掉标签本身")
+        XCTAssertTrue(fields.unclassifiedLines.isEmpty)
+    }
+
+    func testFuzzyLabelDoesNotMatchUnrelatedLongWord() {
+        let fields = parser.parse("David Chen\nAddressable: foo")
+        XCTAssertNil(fields.address, "距离过大的词不能当作标签")
+        XCTAssertEqual(fields.name, "David Chen")
+    }
+
+    /// 审核报告 A-1：contact01 被 OCR 识别成 contacto1。
+    func testEmailLocalPartOConfusableIsCorrected() {
+        let fields = parser.parse("Email: contacto1@example.com")
+        XCTAssertEqual(fields.emails, ["contact01@example.com"])
+    }
+
+    /// 保守性：真实英文单词 photo1 / info1 不应被改坏。
+    func testEmailLocalPartConfusableDoesNotCorruptRealWords() {
+        XCTAssertEqual(parser.parse("Email: photo1@example.com").emails, ["photo1@example.com"])
+        XCTAssertEqual(parser.parse("Email: info1@example.com").emails, ["info1@example.com"])
+    }
+
+    /// 域名标签 .eau.cn → .edu.cn（邮箱与网址都适用）。
+    func testEmailDomainLabelIsCorrected() {
+        let fields = parser.parse("Email: david@abc.eau.cn")
+        XCTAssertEqual(fields.emails, ["david@abc.edu.cn"])
+    }
+
+    func testWebsiteDomainLabelIsCorrected() {
+        let fields = parser.parse("网址：www.example.eau.cn")
+        XCTAssertEqual(fields.websites, ["www.example.edu.cn"])
+    }
+
+    func testDomainCorrectionLeavesUnknownDomainUntouched() {
+        XCTAssertEqual(parser.parse("Email: david@abc.example").emails, ["david@abc.example"])
+    }
+
+    // MARK: - 审核反馈：国际号码分组（A-2）
+
+    /// 审核报告 A-2：+1202 555 0105 不得被拆成国家码 1202。
+    func testPlusOneNumberUsesKnownCountryCode() {
+        let fields = parser.parse("Mobile: +1202 555 0105")
+        XCTAssertEqual(fields.mobiles, ["+1 202 555 0105"])
+        XCTAssertEqual(parser.parse("Mobile: +1 202 555 0105").mobiles, ["+1 202 555 0105"])
+    }
+
+    func testOtherKnownCountryCodeKeepsCode() {
+        // 与数据集 Ground Truth 一致：国别码后 10 位本地号按 3-3-4。
+        XCTAssertEqual(parser.parse("Mobile: +44 20 7946 0958").mobiles, ["+44 207 946 0958"])
+    }
+
     // MARK: - 竖排版式与"室"字公司名
 
     func testVerticalNameFragmentsAcrossOrganizationLines() {

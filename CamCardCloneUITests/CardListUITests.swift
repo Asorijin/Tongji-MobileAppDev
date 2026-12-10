@@ -107,6 +107,26 @@ final class CardListUITests: XCTestCase {
         UIEvidence.capture(app, "S01-first-launch-empty")
     }
 
+    // MARK: - T12 手动录入保存（审核反馈 A-5 / B #4）
+
+    /// 手动录入 → 保存 → 直接进入新名片详情，而不是回到列表。
+    func testManualEntrySaveOpensDetail() {
+        let app = launch(["-resetStore"])
+        XCTAssertTrue(app.buttons["empty-state-manual"].waitForExistence(timeout: 20))
+        app.buttons["empty-state-manual"].tap()
+        let name = app.textFields["field-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        name.typeText("Review Test")
+        XCTAssertTrue(app.buttons["edit-save"].isEnabled)
+        app.buttons["edit-save"].tap()
+
+        XCTAssertTrue(app.navigationBars["名片详情"].waitForExistence(timeout: 15),
+                      "手动录入保存后应直接进入详情")
+        let detailName = app.descendants(matching: .any).matching(identifier: "detail-name").firstMatch
+        XCTAssertEqual(detailName.label, "Review Test")
+    }
+
     // MARK: - T13 详情
 
     /// 打开名片 → 正确显示全部保存字段。
@@ -242,6 +262,30 @@ final class CardListUITests: XCTestCase {
         XCTAssertFalse(exists(element(app, "tag-row-Conference"), timeout: 3), "标签应被删除")
         app.buttons["完成"].tap()
         XCTAssertTrue(exists(element(app, "card-row-赵敏")), "删除标签不应删除名片")
+    }
+
+    // MARK: - T16 空标签筛选（审核反馈 C F5）
+
+    /// 筛选结果为空时，空视图必须提供「清除筛选」，不能把筛选横幅/清除按钮盖住。
+    func testEmptyTagFilterCanBeCleared() {
+        let app = seededApp()
+        app.buttons["tags-button"].tap()
+        let field = app.textFields["tag-name-field"]
+        XCTAssertTrue(exists(field))
+        field.tap()
+        field.typeText("Empty")
+        app.buttons["tag-add"].tap()
+        XCTAssertTrue(exists(element(app, "tag-row-Empty")))
+        app.buttons["完成"].tap()
+
+        app.buttons["tags-button"].tap()
+        element(app, "tag-row-Empty").tap()
+
+        XCTAssertTrue(exists(element(app, "search-empty-title")), "没有名片使用该标签时应显示空结果")
+        let clear = element(app, "empty-clear-tag-filter")
+        XCTAssertTrue(exists(clear), "空结果视图应提供「清除筛选」")
+        clear.tap()
+        XCTAssertTrue(exists(element(app, "card-row-朱宏明")), "清除筛选后应恢复全部名片")
     }
 
     // MARK: - T17 删除

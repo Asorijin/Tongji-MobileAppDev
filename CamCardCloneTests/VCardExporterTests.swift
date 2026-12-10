@@ -59,11 +59,12 @@ final class VCardExporterTests: XCTestCase {
         XCTAssertTrue(vcard.contains("NOTE:line1\\nline2"))
     }
 
-    func testRawOCRTextFallsBackToNote() throws {
+    /// 审核反馈 A「其他观察」：用户没填备注时，不得把整段 OCR 原文写进 NOTE。
+    func testRawOCRTextIsNotExportedAsNoteWhenNotesAreEmpty() throws {
         var card = BusinessCard(name: "李娜")
         card.rawOCRText = "李娜\nAssociate Professor"
         let vcard = try VCardExporter.vCard(for: card)
-        XCTAssertTrue(vcard.contains("NOTE:李娜 Associate Professor"))
+        XCTAssertFalse(vcard.contains("NOTE:"), "识别原文不是用户备注，不应写入 VCF")
     }
 
     func testEmptyCardThrows() {

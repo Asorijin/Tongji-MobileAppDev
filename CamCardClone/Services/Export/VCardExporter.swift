@@ -62,10 +62,10 @@ public enum VCardExporter {
         if let postal = card.postalCode {
             lines.append("X-POSTAL-CODE:\(escape(postal))")
         }
+        // NOTE 只导出用户填写的备注；OCR 原文是追溯用的内部证据，不是用户备注
+        // （审核反馈 A「其他观察」）。
         if let notes = card.notes {
             lines.append("NOTE:\(escape(notes))")
-        } else if let raw = card.rawOCRText, !raw.isEmpty {
-            lines.append("NOTE:\(escape(raw.replacingOccurrences(of: "\n", with: " ")))")
         }
 
         lines.append("END:VCARD")

@@ -33,9 +33,9 @@
 │   ├── Features/               # CardList / Scanner / CardDetail / CardEdit / Tags
 │   ├── Services/               # Vision OCR、图像校正、VCardExporter
 │   └── UI/                     # FlowLayout 等通用视图
-├── CamCardCloneTests/          # XCTest：解析器 26 例 + 数据集 3 例 + 导出 6 例 + 扫描规则 4 例 + Vision/校正（模拟器）+ B 层准确率报告（模拟器）
-├── CamCardCloneUITests/        # XCUITest：名片夹主路径（T01/T13–T19）、异常路径（T20）、权限（T03）、识别→确认→保存/取消
-├── CamCardDataTests/           # 数据层 12 例（增删改查/搜索/标签/持久化/图片）
+├── CamCardCloneTests/          # XCTest：解析器 35 例 + 数据集 3 例 + 导出 6 例 + 扫描规则 4 例 + OCR/校正 8 例 + B 层准确率报告（模拟器）
+├── CamCardCloneUITests/        # XCUITest：名片夹主路径 9 例、异常路径 6 例（含照片库选择器与边界确认）
+├── CamCardDataTests/           # 数据层 14 例（增删改查/搜索/标签/持久化/图片/旧存档兼容）
 ├── docs/
 │   ├── spec.md                 # 规格书（页面、状态、流程、字段规则、验收）
 │   ├── observer-log.md         # 黑盒观察记录（参考版本、环境、状态清单、待核对项）
@@ -81,8 +81,10 @@ python scripts/verify_test_cards.py
 > 说明：`Package.swift` 仅用于本地纯 Swift 校验，同一份源码也在 Xcode 工程中编译；
 > Vision / UIKit 相关用例在非 Apple 平台上编译为空，由 CI 在 iOS 模拟器上执行。
 > Windows 上运行 `swift test` 需要设置 `SDKROOT` 指向 Swift 的 `Windows.sdk`（否则找不到标准库）。
-> 本机当前没有 macOS / Xcode，模拟器全量测试由 GitHub Actions 完成，运行记录见
-> [docs/test-suite.md](docs/test-suite.md) §5 与 [docs/ai-collaboration-log.md](docs/ai-collaboration-log.md) §8。
+> Week 7 返修在 macOS / Xcode 27.2 / iOS 27.2 模拟器上真实跑通全量 **87/87**
+>（`CamCardCloneTests` 57 + `CamCardDataTests` 14 + `CamCardCloneUITests` 16），
+> 命令与日志见 [docs/ai-collaboration-log.md](docs/ai-collaboration-log.md) §2.27；
+> 更早的 CI 运行记录见 [docs/test-suite.md](docs/test-suite.md) §5。
 
 ## CI
 
@@ -112,7 +114,8 @@ python scripts/verify_test_cards.py
 | [spec.md](docs/spec.md) | 复刻范围、页面与状态、交互流程、字段规则、异常与验收标准 |
 | [observer-log.md](docs/observer-log.md) | 参考环境锁定、观察记录、规格假设与待核对项 |
 | [test-suite.md](docs/test-suite.md) | T01–T20 场景 → 测试实现的对应关系 |
-| [acceptance-report.md](docs/acceptance-report.md) | Week 6 验收：逐场景真实证据、六维一致性、交付物对照、人工清单 |
+| [acceptance-report.md](docs/acceptance-report.md) | Week 6 验收 + Week 7 返修：逐场景真实证据、六维一致性、交付物对照、人工清单 |
+| [revision-report.md](docs/revision-report.md) | Week 7 修订说明：逐条回应三份同学审核报告的 11 项意见（问题 → 根因 → 改动 → 证据） |
 | [sdd-archive.md](docs/sdd-archive.md) | Week 6 SDD 归档：观察→规格→实现→测试→差异→回归→验收的工件总目录 |
 | [data-model.md](docs/data-model.md) | BusinessCard 字段、电话展示格式契约、vCard 映射 |
 | [ai-collaboration-log.md](docs/ai-collaboration-log.md) | 增量 Prompt、AI 修改范围、人工验证与回归结果 |

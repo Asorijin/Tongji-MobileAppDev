@@ -121,11 +121,19 @@ public final class CardStore: ObservableObject {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return cards }
         let needle = trimmed.lowercased()
+        // 电话号码会被格式化（空格、+、括号），纯数字查询时同时按数字子串匹配，
+        // 保证 `0105` / `2025550105` 都能命中 `+1 202 555 0105`（审核反馈 A-2）。
+        let needleDigits = trimmed.filter(\.isNumber)
         return cards.filter { card in
             let haystack = [
-                card.name, card.company, card.jobTitle, card.department, card.address,
-            ].compactMap { $0 } + card.mobiles + card.officePhones + card.faxes + card.emails
-            return haystack.contains { $0.lowercased().contains(needle) }
+                card.name, card.company, card.jobTitle, card.department,
+                card.address, card.postalCode, card.notes,
+            ].compactMap { $0 }
+                + card.mobiles + card.officePhones + card.faxes
+                + card.emails + card.websites
+            if haystack.contains(where: { $0.lowercased().contains(needle) }) { return true }
+            guard !needleDigits.isEmpty else { return false }
+            return haystack.contains { $0.filter(\.isNumber).contains(needleDigits) }
         }
     }
 

@@ -38,11 +38,16 @@ public struct BusinessCard: Codable, Identifiable, Hashable {
     public var originalImagePath: String?   // 原始图像，相对 store 目录
     public var processedImagePath: String?  // 校正后图像，相对 store 目录
     public var rawOCRText: String?          // OCR 原始文本（AI 输出证据）
+    public var quad: CardQuad?              // 边界确认页最终四角（可选，归一化坐标）
 
     public var createdAt: Date
     public var updatedAt: Date
 }
 ```
+
+**Codable 兼容策略**：`quad` 是可选属性，Swift 合成的 `init(from:)` 使用 `decodeIfPresent`；
+旧存档缺少该键时解码为 `nil`，不需要迁移脚本。新增字段一律遵循这一约定，禁止把旧存档
+变成不可读。`CardStoreTests.testLegacyStoreWithoutQuadStillLoads` 固定该行为。
 
 ### 2.1 字段与作业 §7.5 的对应
 
@@ -63,6 +68,7 @@ public struct BusinessCard: Codable, Identifiable, Hashable {
 | Tags | `tagIDs` | — | 作业 §11 |
 | — | `originalImagePath` / `processedImagePath` | 否 | 作业 §10 要求保存原图与处理图 |
 | — | `rawOCRText` | 否 | 作业 §5 要求保留 AI 原始输出 |
+| — | `quad` | 否 | Week 7 返修：记录用户在边界确认页采用的四角，供追溯与再次校正 |
 | — | `createdAt` / `updatedAt` | 是 | 作业 §10 要求 `createdAt` |
 
 「必填」指**字段必须被系统支持且必须尝试抽取**，不指名片上一定存在——缺失字段保持 `nil`/空数组。
@@ -136,7 +142,7 @@ Application Support/CamCardClone/
 | `+86` 手机（11 位 `1` 开头） | 去掉国家码，3-4-4 分组 | `+86 139 0000 0026` → `139 0000 0026` |
 | `+86` 座机 | 去掉国家码，补回前导 `0`，去括号 | `+86 (21) 6958 9000` → `021 6958 9000` |
 | `0086` / `86` 前缀（超过 11 位） | 去掉前缀；11 位 `1` 开头按 3-4-4 | `86 13800000001` → `138 0000 0001` |
-| 其它 `+` 国际码 | 去括号/连字符；国家码后分组：10 位本地号按 3-3-4，否则每 3 位一组 | `+1 (555) 010-2233` → `+1 555 010 2233` |
+| 其它 `+` 国际码 | 先按已知国家码表（852/886/65/81/86/44/1…）确定边界，再分组：10 位本地号按 3-3-4，否则每 3 位一组；无法确定时保留原分组 | `+1202 555 0105` → `+1 202 555 0105`；`+1 (555) 010-2233` → `+1 555 010 2233` |
 | 无国家码的 11 位 `1` 开头 | 3-4-4 | `13800000001` → `138 0000 0001` |
 | 无国家码的其它号码（如区号+座机） | 去括号与 `-`，压缩空格 | `(021) 6598-1234` → `021 6598 1234` |
 
@@ -163,8 +169,7 @@ Application Support/CamCardClone/
 | `websites[]` | `URL:<url>` | |
 | `address` | `ADR;TYPE=WORK:;;<address>;;;;` | 地址整体放入「街道」字段（第 3 段），其余段为空 |
 | `postalCode` | `X-POSTAL-CODE:<code>` | 3.0 无独立邮编行，用 X- 扩展 |
-| `notes` | `NOTE:<notes>` | |
-| `rawOCRText`（备注为空时） | `NOTE:<rawOCRText>`（换行→空格） | 保证 AI 原始输出可追溯 |
+| `notes` | `NOTE:<notes>` | 只在用户填写备注时输出；**不再**用 OCR 原文兜底（Week 7 审核反馈） |
 | 固定行 | `BEGIN:VCARD` / `VERSION:3.0` / `END:VCARD` | |
 
 - **转义**（RFC 6350 / vCard 3.0）：`\` → `\\`，`;` → `\;`，`,` → `\,`，换行 → `\n`。
@@ -180,5 +185,5 @@ Application Support/CamCardClone/
 | --- | --- |
 | 同一 OCR 文本 → 同一 ParsedContactFields | `FieldParserTests.testParsingIsDeterministic`、`FixtureParserTests.testEveryFixtureParsesDeterministically` |
 | 同一记录 → 同一 JSON 字节 | `.sortedKeys` + ISO8601；`CardStoreTests` 的 reload 用例 |
-| 同一名片 → 同一 vCard 文本 | `VCardExporterTests` 6 例（映射、兜底、转义、NOTE 回退、空名片、批量） |
+| 同一名片 → 同一 vCard 文本 | `VCardExporterTests` 6 例（映射、兜底、转义、NOTE 只来自用户备注、空名片、批量） |
 | 数据集格式一致 | Python 生成与 Swift 解析共享展示格式契约；`verify_test_cards.py` 在 CI static 阶段校验 |

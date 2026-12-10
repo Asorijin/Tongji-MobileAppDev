@@ -209,3 +209,53 @@ SDD 存档总目录见 [sdd-archive.md](sdd-archive.md)。
 
 > 本报告只写真实运行过的结果：运行链接可点开核对，用例名可在 `.xcresult` / 日志中检索，
 > 人工项在完成前一律写「待执行」。
+
+---
+
+## 9. Week 7 返修验收（2026-12-10，同学审核反馈）
+
+> 本节是**增量**：§1–§8 是 Week 6 的验收基线（CI 运行 7–16，iOS 18.5），不改写；
+> 本节只记录 2026-12-10 在 **Xcode 27.2 / iPhone 18 Pro / iOS 27.2 / 简体中文 / 浅色**
+> 环境下的返修结果。测试使用独立模拟器 `CC-Rework`，避免与另一个 agent 共用设备。
+
+### 9.1 全量结果
+
+| 层 | 用例数 | 真实结果 |
+| --- | --- | --- |
+| `CamCardCloneTests` | 57 | ✅ 57/57（含未跳过的 `VisionAccuracyTests`） |
+| `CamCardDataTests` | 14 | ✅ 14/14 |
+| `CamCardCloneUITests` | 16 | ✅ 16/16（名片夹 10、异常路径 6） |
+| 合计 | **87** | ✅ **87/87** |
+| B 层端到端 | 40 张 × 11 字段 | ✅ 40/40 完成识别；字段级 415/440 = 94.3%；虚构 0 |
+
+同机同数据的**未修改 HEAD 基线**（`git archive HEAD` → `~/dev/cc-baseline`，同一设备同一命令）：
+414/440 = 94.1%，整卡 20/40；返修后 415/440 = 94.3%，整卡 21/40。唯一逐卡变化是
+C01 的 website：`www.example.eau.cn` → `www.example.edu.cn`，正是审核报告 B #3 的缺陷。
+旧报告的 97.5% 属于 iOS 18.5 的 CI 环境，**不与本环境直接比较**。
+
+### 9.2 逐条回应三份报告
+
+| 编号 | 审核意见 | 根因 | 改动 | 证据 |
+| --- | --- | --- | --- | --- |
+| B #1 | 照片库导入空白页 | `UIImagePickerController` 被嵌在 `VStack` | 照片库改用 `PHPickerViewController`，与相机一起模态弹出 | `testPhotoLibraryImportPresentsPicker` ✅；`S08-photo-picker.png` |
+| A-3 / B #2 / C F1–F3 | 看不到边界、不能手动切边、没有确认/重拍 | 选图后直接 OCR；规格曾写「UI 暂不提供手动拖角」 | 新增边界确认页（原图 + 四角拖动 + 重新选择/确认），确认后才校正 OCR | `testDetectReturnsQuadWithoutWarping` ✅；所有扫描 UI 用例经 `scan-confirm-crop`；`S09-boundary-confirm.png` |
+| A-4 / B #2 / C F1 | 核对页只有识别原文，没有卡面和高亮 | 提取器只取 `rawText`，丢弃 `blocks` | `CardTextExtractor.extract(from:)` 返回 `OCRResult`；确认页叠加半透明橙色包围盒 | `testSaveAfterRecognitionAddsCard` 断言 `edit-card-image` / `ocr-highlight-count`；`S05-confirm-form-c01.png`（12 处高亮） |
+| C F4 | 详情页缺原图与 OCR 原文 | 只显示 `processedImagePath` | 增加「名片原图」（可全屏）与折叠「识别原文」 | `detail-original-image` 断言；`S06-after-save-detail.png` |
+| A-1 / B #3 | `contacto1`、`Adaress:`、`.eau.cn` | 标签精确匹配、无字符纠错 | 英文标签 Levenshtein ≤1/2；邮箱局部 o/l 混淆纠错；域名已知标签纠错 | 8 个 `FieldParserTests` 新用例 ✅；B 层 C01 website 已纠正 |
+| A-2 | `+1202 555 010 5`、末四位搜不到 | 国家码按第一个空格切分；搜索按字面量 | 已知国家码表；搜索同时做数字归一化 | `testPlusOneNumberUsesKnownCountryCode`、`testSearchNormalizesPhoneDigits` ✅ |
+| A-5 / B #4 | 保存后回名片夹而不是详情 | 表单关闭后 `dismiss()` 整条扫描流程 | `onSaved` 回调 + `NavigationPath` 推入详情 + `save-success-banner` | `testSaveAfterRecognitionAddsCard` 断言 `名片详情` + `detail-name` ✅ |
+| C F5 | 空标签筛选无法清除 | `SearchEmptyView` 作为 overlay 盖住筛选横幅 | 筛选横幅移出 List；空视图增加「清除筛选」 | `testEmptyTagFilterCanBeCleared` ✅ |
+| B #5 | 缺底栏、日期分组、缩略图 | 列表未分组、无缩略图 | 按 `createdAt` 日期分组 + `processedImagePath` 缩略图；底栏按 §1.2 复刻边界不引入（企业/我的不在范围） | 现有列表/搜索/标签 UI 用例回归 ✅；`S01` 等 |
+| A 其他 | VCF 把 OCR 原文写进 NOTE | `notes == nil` 时回退 `rawOCRText` | 删除回退，只在用户填备注时写 NOTE | `testRawOCRTextIsNotExportedAsNoteWhenNotesAreEmpty` ✅ |
+| A 其他 | 左滑删除立即生效 | `swipeActions` 直接调 `delete` | 改为设置 `pendingDelete`，确认弹窗后再删除 | 代码审查 + 删除用例回归 ✅ |
+
+### 9.3 截图
+
+`docs/ui-screenshots/rework-2026-12-10/`：S01–S09（含 `S05` 卡面高亮、`S06` 保存后的详情、
+`S08` 系统照片选择器、`S09` 边界确认页）。截图来自 2026-12-10 真实 UI 测试附件。
+
+### 9.4 仍未完成
+
+- 真实相机、真实相册中的选图手势仍需真机人工验证（§7 的 M1–M10 不变）；
+- 参考应用底栏的信息架构按 spec §1.2 不复刻，已在本节说明，不计为「已修复」；
+- 未提交/推送；提交前需用户确认。

@@ -92,3 +92,31 @@ bash scripts/run-tests.sh      # 或 make test
   [运行 16](https://github.com/Asorijin/Tongji-MobileAppDev/actions/runs/41301338809)（九次文档批次的独立回归），
   逐个 job 核对步骤结论、测试摘要与工件（`ocr-accuracy-report`、`ui-screenshots`）；
 - 文档复核：`docs/` 下每个数字都能追溯到运行链接或本地命令输出；未运行的项目一律写「待运行 / 待执行」。
+
+---
+
+## 6. Week 7 返修归档（2026-12-10）
+
+作业 1 更新要求「参考同学反馈，采用 SDD 的防护修订第一次作业」。本轮按同一闭环执行并归档：
+
+| 环节 | 工件 | 位置 |
+| --- | --- | --- |
+| 反馈汇总 | 三份审核报告的 11 项去重缺陷与根因 | `docs/revision-report.md` §1–§13 |
+| Specification | 扫描流程、边界确认、OCR 高亮、保存导航、搜索/筛选、OCR 容错规则 | `docs/spec.md` §3、§4.1–§4.9、§9 |
+| 失败测试（红） | 10 个新增/变更单测先失败 | `build/test-red.log`（如 `Adaress:`、`+1202 555 010 5`、`contacto1`） |
+| Implementation | 最小改动：`BoundaryConfirmView`、`PhotoPicker`、`OCRImageOverlay`、解析器纠错、`onSaved` 导航 | `CamCardClone/` |
+| 回归（绿） | 87/87：CamCardCloneTests 57 + CamCardDataTests 14 + XCUITest 16 | `build/test-full.log` |
+| 概率性对照 | 同机未修改 HEAD 414/440 → 返修后 415/440；C01 网址纠正 | `docs/ocr-accuracy.md` §8 |
+| 证据 | S01–S09 截图（含边界确认页、照片选择器） | `docs/ui-screenshots/rework-2026-12-10/` |
+| 协作记录 | Claude Code 会话的真实增量记录（未伪造 TRAE 记录） | `docs/ai-collaboration-log.md` §2.27 |
+
+复核命令（macOS + Xcode 27.2，独立模拟器避免与其它进程争用）：
+
+```bash
+xcodebuild build-for-testing -project CamCardClone.xcodeproj -scheme CamCardClone \
+  -configuration Debug -destination 'platform=iOS Simulator,name=CC-Rework,OS=27.2' \
+  -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+xcodebuild test-without-building -project CamCardClone.xcodeproj -scheme CamCardClone \
+  -configuration Debug -destination 'platform=iOS Simulator,name=CC-Rework,OS=27.2' \
+  -derivedDataPath build/DerivedData -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+```

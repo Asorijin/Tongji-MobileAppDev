@@ -11,6 +11,10 @@ public struct VisionCardTextExtractor: CardTextExtractor {
     }
 
     public func extractText(from imageData: Data) async throws -> String {
-        try await ocr.recognizeText(in: imageData, languages: languages).rawText
+        try await extract(from: imageData).rawText
+    }
+
+    public func extract(from imageData: Data) async throws -> OCRResult {
+        try await ocr.recognizeText(in: imageData, languages: languages)
     }
 }

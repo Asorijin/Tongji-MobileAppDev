@@ -55,7 +55,9 @@ public struct BusinessCardFieldParser {
         for (index, line) in lines.enumerated() where !consumed.contains(index) {
             // OCR 会把标签与值连成一行（"地址北京市…"），带标签前缀的行必须先
             // 按标签切分；否则整个字符串会被当成字段值（运行 5 C02 / C03）。
-            if let (target, value) = matchLabel(line: line, labels: labels) ?? matchGluedLabel(line: line, labels: labels) {
+            if let (target, value) = matchLabel(line: line, labels: labels)
+                ?? matchGluedLabel(line: line, labels: labels)
+                ?? matchFuzzyLabel(line: line, labels: labels) {
                 let absent = isAbsentPlaceholder(value)
                 switch target {
                 case .name: if fields.name == nil, !absent { fields.name = value }
@@ -177,11 +179,64 @@ public struct BusinessCardFieldParser {
                 continue
             }
             guard lower.hasPrefix(entry.label), line.count > entry.label.count else { continue }
-            let remainder = TextNormalizer.sanitized(String(line.dropFirst(entry.label.count)))
+            let remainderStart = line.index(line.startIndex, offsetBy: entry.label.count)
+            // 英文标签必须有词边界："Addressable" 不能被当成 "address" + "able"。
+            if line[remainderStart].isASCII && line[remainderStart].isLetter { continue }
+            let remainder = TextNormalizer.sanitized(String(line[remainderStart...]))
             guard let value = remainder, target(value) else { continue }
             return (entry.target, value)
         }
         return nil
+    }
+
+    /// 英文标签的 OCR 拼写容错（审核反馈 A-1：`Adaress:` → Address）。
+    ///
+    /// 只处理带冒号的纯英文标签，Levenshtein 距离 ≤ 1（长度 ≥ 8 时 ≤ 2）；
+    /// 中文标签、无冒号行、非字母前缀都不参与，避免误切正文。
+    private func matchFuzzyLabel(
+        line: String,
+        labels: [(label: String, target: LabelTarget)]
+    ) -> (LabelTarget, String)? {
+        guard let separator = line.firstIndex(of: ":") else { return nil }
+        let rawPrefix = String(line[line.startIndex..<separator])
+            .trimmingCharacters(in: .whitespaces)
+        let prefix = rawPrefix.lowercased()
+        guard prefix.count >= 5,
+              prefix.unicodeScalars.allSatisfy({
+                  $0.isASCII && (CharacterSet.letters.contains($0) || CharacterSet.whitespaces.contains($0))
+              })
+        else { return nil }
+
+        var best: (distance: Int, label: String, target: LabelTarget)?
+        for entry in labels where entry.label.unicodeScalars.allSatisfy(\.isASCII) && entry.label.count >= 5 {
+            let threshold = entry.label.count >= 8 ? 2 : 1
+            let distance = Self.editDistance(prefix, entry.label)
+            guard distance <= threshold else { continue }
+            if best == nil || distance < best!.distance
+                || (distance == best!.distance && entry.label.count > best!.label.count) {
+                best = (distance, entry.label, entry.target)
+            }
+        }
+        guard let best else { return nil }
+        let valueStart = line.index(after: separator)
+        guard let value = TextNormalizer.sanitized(String(line[valueStart...])) else { return nil }
+        return (best.target, value)
+    }
+
+    private static func editDistance(_ lhs: String, _ rhs: String) -> Int {
+        let a = Array(lhs), b = Array(rhs)
+        if a.isEmpty { return b.count }
+        if b.isEmpty { return a.count }
+        var previous = Array(0...b.count)
+        for i in 1...a.count {
+            var current = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count {
+                let cost = a[i - 1] == b[j - 1] ? 0 : 1
+                current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            }
+            previous = current
+        }
+        return previous[b.count]
     }
 
     private func isLabelOnly(_ line: String) -> Bool {
@@ -222,7 +277,7 @@ public struct BusinessCardFieldParser {
     private func emails(in line: String) -> [String]? {
         let matches = regexMatches(in: line, pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
         guard !matches.isEmpty else { return nil }
-        return matches.map { $0.lowercased() }
+        return matches.map { correctEmail($0.lowercased()) }
     }
 
     private func websites(in line: String) -> [String]? {
@@ -235,8 +290,102 @@ public struct BusinessCardFieldParser {
         return matches.map { url in
             var value = url
             while let last = value.last, ",.;)".contains(last) { value = String(value.dropLast()) }
-            return value
+            return correctWebsiteHost(value)
         }
+    }
+
+    // MARK: - OCR 字符纠错（审核反馈 A-1 / B #3）
+
+    private func correctEmail(_ email: String) -> String {
+        guard let at = email.firstIndex(of: "@") else { return email }
+        let local = correctLocalPart(String(email[..<at]))
+        let domain = correctDomain(String(email[email.index(after: at)...]))
+        return "\(local)@\(domain)"
+    }
+
+    /// 局部部分：`o/O`→`0`、`l/I`→`1`。
+    ///
+    /// 保守规则：
+    /// 1. 两侧都是数字时必定替换；
+    /// 2. `o` 右侧是数字、左侧是字母、左侧前缀长度 ≥ 6 且此前没有数字时才替换
+    ///    （修复 `contacto1` → `contact01`，但不会改坏 `photo1` / `info1`）。
+    private func correctLocalPart(_ local: String) -> String {
+        let characters = Array(local)
+        guard characters.count > 1 else { return local }
+        var output = String()
+        output.reserveCapacity(characters.count)
+        for index in characters.indices {
+            let character = characters[index]
+            let left = index > 0 ? characters[index - 1] : nil
+            let right = index + 1 < characters.count ? characters[index + 1] : nil
+            let bothDigits = left?.isNumber == true && right?.isNumber == true
+            let prefixHasNoDigit = !characters[..<index].contains(where: \.isNumber)
+            switch character {
+            case "o", "O":
+                if bothDigits {
+                    output.append("0")
+                } else if right?.isNumber == true, left?.isLetter == true,
+                          index >= 6, prefixHasNoDigit {
+                    output.append("0")
+                } else {
+                    output.append(character)
+                }
+            case "l", "I":
+                output.append(bothDigits ? "1" : character)
+            default:
+                output.append(character)
+            }
+        }
+        return output
+    }
+
+    private static let knownTLDs: Set<String> = [
+        "com", "net", "org", "edu", "gov", "io", "info", "biz", "me", "tv", "cc",
+        "cn", "uk", "jp", "de", "fr", "au", "ca", "hk", "tw", "sg", "us",
+    ]
+    private static let countryCodeTLDs: Set<String> = [
+        "cn", "uk", "jp", "de", "fr", "au", "ca", "hk", "tw", "sg", "us",
+    ]
+    private static let knownSecondLevelLabels: Set<String> = [
+        "com", "net", "org", "edu", "gov", "ac", "co",
+    ]
+
+    /// 只纠正已知标签：国别域名（如 `.cn`）前的二级标签，或未知的末级 TLD。
+    /// 例：`example.eau.cn` → `example.edu.cn`；`abc.example` 保持原样。
+    private func correctDomain(_ domain: String) -> String {
+        var labels = domain.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
+        guard labels.count >= 2, let last = labels.last else { return domain }
+
+        if Self.countryCodeTLDs.contains(last) {
+            let index = labels.count - 2
+            if !Self.knownSecondLevelLabels.contains(labels[index]) {
+                labels[index] = nearestKnownLabel(labels[index], in: Self.knownSecondLevelLabels)
+            }
+        } else if !Self.knownTLDs.contains(last) {
+            let index = labels.count - 1
+            labels[index] = nearestKnownLabel(labels[index], in: Self.knownTLDs)
+        }
+        return labels.joined(separator: ".")
+    }
+
+    /// 距离恰为 1 且候选唯一时才纠错；否则保留原值（确定性、不猜测）。
+    private func nearestKnownLabel(_ label: String, in candidates: Set<String>) -> String {
+        guard label.count >= 2, label.allSatisfy(\.isLetter) else { return label }
+        let matches = candidates.filter { Self.editDistance(label, $0) == 1 }
+        return matches.count == 1 ? matches.first! : label
+    }
+
+    private func correctWebsiteHost(_ value: String) -> String {
+        var prefix = ""
+        var remainder = value
+        if let scheme = value.range(of: "://") {
+            prefix = String(value[..<scheme.upperBound])
+            remainder = String(value[scheme.upperBound...])
+        }
+        let hostEnd = remainder.firstIndex(where: { "/?#".contains($0) }) ?? remainder.endIndex
+        let host = String(remainder[..<hostEnd])
+        let tail = String(remainder[hostEnd...])
+        return prefix + correctDomain(host) + tail
     }
 
     private func phones(in line: String) -> [(kind: PhoneKind, value: String)]? {
@@ -311,30 +460,47 @@ public struct BusinessCardFieldParser {
             }
             return cleaned
         }
-        // 其它 +国际码：国家码后按 3 位一组重排（+1 的 10 位本地号按 3-3-4）。
-        // 前提是原号码在国家码后留有空格或括号，才能确定国家码的边界。
+        // 其它 +国际码：先按已知国家码表识别边界，避免 `+1202 …` 被当成国家码 1202。
+        // NANP（+1）固定 3-3-4；其它国家保留原分组，无法确定时退回原分组策略。
         if compact.hasPrefix("+") {
-            let parts = cleaned.dropFirst().split(separator: " ", maxSplits: 1).map(String.init)
-            guard parts.count == 2 else { return cleaned }
-            let code = parts[0].filter(\.isNumber)
-            let national = Array(parts[1].filter(\.isNumber))
-            guard !code.isEmpty, !national.isEmpty else { return cleaned }
-            var groups: [String] = []
-            if national.count == 10 {
-                groups = [String(national[0..<3]), String(national[3..<6]), String(national[6..<10])]
-            } else {
-                var start = 0
-                while start < national.count {
-                    groups.append(String(national[start..<min(start + 3, national.count)]))
-                    start += 3
+            let nationalDigits = digits // `+` 不是数字，digits 以国家码开头
+            if let code = Self.matchedCountryCode(for: nationalDigits) {
+                let national = Array(nationalDigits.dropFirst(code.count))
+                guard !national.isEmpty else { return cleaned }
+                // 与数据集 Ground Truth 一致：10 位本地号按 3-3-4，其余按 3 位一组。
+                var groups: [String] = []
+                if national.count == 10 {
+                    groups = [String(national[0..<3]), String(national[3..<6]), String(national[6..<10])]
+                } else {
+                    var start = 0
+                    while start < national.count {
+                        groups.append(String(national[start..<min(start + 3, national.count)]))
+                        start += 3
+                    }
                 }
+                return "+\(code) " + groups.joined(separator: " ")
             }
-            return "+\(code) " + groups.joined(separator: " ")
         }
         if digits.count == 11, digits.hasPrefix("1") {
             return Self.formatChineseMobile(digits)
         }
         return cleaned
+    }
+
+    /// 已知国际区号（长前缀优先）。只用于确定国家码边界，不重新排列本地号码。
+    private static let knownCountryCodes = [
+        "852", "886", "971", "966", "65", "81", "82", "86", "44", "61", "33", "49",
+        "39", "34", "7", "91", "55", "52", "31", "48", "46", "47", "45", "41", "43",
+        "32", "351", "30", "64", "27", "1",
+    ]
+
+    private static func matchedCountryCode(for digits: String) -> String? {
+        for code in knownCountryCodes where digits.hasPrefix(code) {
+            let nationalCount = digits.count - code.count
+            // 国家码之后至少要有 6 位本地号码，避免把本地号的前缀误认成国家码。
+            if nationalCount >= 6 { return code }
+        }
+        return nil
     }
 
     private static func formatChineseMobile(_ digits: String) -> String {

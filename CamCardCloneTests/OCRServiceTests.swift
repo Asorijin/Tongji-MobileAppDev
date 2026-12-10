@@ -38,6 +38,16 @@ final class OCRServiceTests: XCTestCase {
         XCTAssertTrue(fields.mobiles.contains("138 0000 0001"))
     }
 
+    /// 新流程：检测 → 用户确认四角 → 校正 → OCR，C01 的姓名仍须可识别。
+    func testConfirmedQuadStillRecognizesC01() async throws {
+        let data = try fixtureData("C01")
+        let detected = try CardImageCorrector.detect(data)
+        let corrected = try CardImageCorrector.correct(data, quad: detected.quad)
+        let result = try await VisionOCRService().recognizeText(in: corrected.data, languages: ["zh-Hans", "en-US"])
+        XCTAssertTrue(result.rawText.contains("朱宏明"),
+                      "detected=\(detected.detected) quad=\(detected.quad) text=\(result.rawText)")
+    }
+
     func testUnreadableImageThrows() async {
         do {
             _ = try await VisionOCRService().recognizeText(in: Data([0x00]), languages: ["zh-Hans"])

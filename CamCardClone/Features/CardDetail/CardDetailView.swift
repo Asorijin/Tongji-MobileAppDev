@@ -11,6 +11,8 @@ struct CardDetailView: View {
     @State private var activeSheet: ActiveSheet?
     @State private var activeAlert: DetailAlert?
     @State private var shareItems: [Any] = []
+    @State private var showOriginalImage = false
+    @State private var showRawOCRText = false
 
     /// 单一 sheet / alert 枚举：iOS 16 上同一视图挂多个同类 presentation 时只有最后一个生效。
     private enum ActiveSheet: Identifiable {
@@ -88,6 +90,13 @@ struct CardDetailView: View {
                 ShareSheet(items: shareItems)
             }
         }
+        .fullScreenCover(isPresented: $showOriginalImage) {
+            OriginalImageView(
+                imageData: card.flatMap {
+                    environment.store.images.data(forRelativePath: $0.originalImagePath)
+                }
+            )
+        }
         .alert(alertTitle, isPresented: alertPresented) {
             if isDeleteAlert {
                 Button("删除", role: .destructive) {
@@ -146,9 +155,38 @@ struct CardDetailView: View {
                 .listRowBackground(Color.clear)
             }
 
+            if let imageData = environment.store.images.data(forRelativePath: card.originalImagePath),
+               let uiImage = UIImage(data: imageData) {
+                Section("名片原图") {
+                    Button {
+                        showOriginalImage = true
+                    } label: {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFit()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("detail-original-image")
+                    Text("点按查看大图")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let raw = card.rawOCRText, !raw.isEmpty {
+                Section {
+                    DisclosureGroup("识别原文", isExpanded: $showRawOCRText) {
+                        Text(raw)
+                            .font(.footnote.monospaced())
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("detail-raw-ocr-text")
+                    }
+                }
+            }
+
             if let imageData = environment.store.images.data(forRelativePath: card.processedImagePath),
                let uiImage = UIImage(data: imageData) {
-                Section("名片图像") {
+                Section("校正后的名片图像") {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFit()
@@ -249,6 +287,37 @@ struct CardDetailView: View {
 }
 
 #if canImport(UIKit)
+/// 原图全屏查看：黑底、等比缩放，点「关闭」返回详情。
+struct OriginalImageView: View {
+    let imageData: Data?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let imageData, let image = UIImage(data: imageData) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .accessibilityIdentifier("detail-original-image-full")
+            } else {
+                Text("原图不可用").foregroundStyle(.white)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(.white)
+                    .padding()
+            }
+            .accessibilityIdentifier("detail-original-image-close")
+        }
+    }
+}
+
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
 

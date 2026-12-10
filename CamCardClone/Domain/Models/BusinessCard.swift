@@ -26,6 +26,8 @@ public struct BusinessCard: Codable, Identifiable, Hashable {
     public var processedImagePath: String?
     /// OCR 原始文本，用于 AI 输出追溯与错误分析。
     public var rawOCRText: String?
+    /// 用户在边界确认页最终采用的四角（归一化坐标）。旧存档没有该键时为 nil。
+    public var quad: CardQuad?
 
     public var createdAt: Date
     public var updatedAt: Date
@@ -48,6 +50,7 @@ public struct BusinessCard: Codable, Identifiable, Hashable {
         originalImagePath: String? = nil,
         processedImagePath: String? = nil,
         rawOCRText: String? = nil,
+        quad: CardQuad? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -68,6 +71,7 @@ public struct BusinessCard: Codable, Identifiable, Hashable {
         self.originalImagePath = originalImagePath
         self.processedImagePath = processedImagePath
         self.rawOCRText = rawOCRText
+        self.quad = quad
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

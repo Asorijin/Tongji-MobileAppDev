@@ -1,11 +1,13 @@
 # AI 协作记录（Incremental Development Log）
 
-> 工具：TRAE（AI 编程助手）。协作方式：**SDD 增量开发**——每个需求先写进 `docs/spec.md`，
-> 再把 Prompt 限定在单个模块、单个接口内，改完必须跑回归。
+> 工具：Week 1–6 使用 TRAE（AI 编程助手）；Week 7「作业 1 返修」使用 **Claude Code**
+> （Anthropic 官方 CLI，模型 deepseek-flash[1m]）。协作方式不变：**SDD 增量开发**——
+> 每个需求先写进 `docs/spec.md`，再把 Prompt 限定在单个模块、单个接口内，改完必须跑回归。
 > 依据作业 §16：禁止「一个 Prompt 生成整个名片 App」，必须做到
 > **AI Context Control + Incremental Development + Regression Protection**。
+> 课程要求提交 AI 聊天记录；本文档如实记录两段工具的使用，不伪造 TRAE 会话。
 
-- 记录周期：Week 1 – Week 6（按增量记录，不按日期堆砌）
+- 记录周期：Week 1 – Week 7（Week 7 为同学审核反馈返修，按增量记录，不按日期堆砌）
 - 回归基线：`swift test`（Windows，领域层 + 数据层）与 `scripts/run-tests.sh`（macOS 模拟器全量）
 - 原则：**没有跑过的测试不写「通过」**。模拟器/CI 结果以运行记录为准，见 §6。
 
@@ -1073,6 +1075,7 @@ B 层 429/440（工件与运行 15 仅 `generatedAt` 不同）、截图 7 张。
 | 2.24 运行 14 落档与截图对比口径收敛（Week 6 收尾） | ai-collaboration-log.md、test-suite.md、ui-screenshot-comparison.md、ocr-accuracy.md、sdd-archive.md、acceptance-report.md | 文档 | 否（纯文档增量，不改代码与 CI） |
 | 2.25 运行 15 落档与最快一轮（Week 6 收尾） | ai-collaboration-log.md、test-suite.md、ui-screenshot-comparison.md、ocr-accuracy.md、sdd-archive.md、acceptance-report.md | 文档 | 否（纯文档增量，不改代码与 CI） |
 | 2.26 运行 16 落档与六文档收尾（Week 6 收尾） | ai-collaboration-log.md、test-suite.md、ui-screenshot-comparison.md、ocr-accuracy.md、sdd-archive.md、acceptance-report.md | 文档 | 否（纯文档增量，不改代码与 CI） |
+| 2.27 作业 1 返修（Week 7） | ScannerView、BoundaryConfirmView、PhotoPicker、CardEditView、CardDetailView、CardListView、CardStore、BusinessCard、CardDraft、BusinessCardFieldParser、VCardExporter、CardImageCorrector、CardTextExtractor、Tests/UITests、spec/test-suite/data-model/acceptance-report/README | UI/Domain/Data/Services/测试/文档 | 是（新增可选 `BusinessCard.quad`、`CardTextExtractor.extract(from:)`；旧调用保持默认实现，旧存档缺键为 nil） |
 
 > 关键点：所有增量都是**追加**或**在模块内修改**，没有出现「AI 顺手重构整个工程」的情况。
 > 唯一一次接口级改动（vCard 文件名规则）先改规格、再加用例，然后才改实现。
@@ -1183,6 +1186,8 @@ B 层 429/440（工件与运行 15 仅 `generatedAt` 不同）、截图 7 张。
 | 2026-11-01 | XCTest + XCUITest（iOS 模拟器） | GitHub Actions `build-and-test`（[运行 16](https://github.com/Asorijin/Tongji-MobileAppDev/actions/runs/41301338809)） | ✅ XCTest 45 + 12 通过；UI 13/13 通过（名片夹 8/8、异常路径 5/5）；B 层 40/40 | §2.25 文档批次的独立回归，结论 success（11:18:56Z–11:34:04Z，run 级与 job/step 时间一致）：准备模拟器 10 s、build-for-testing 40 s、XcodeGen 缓存命中；UI 13 例合计 297.929 s；截图导出 7 张，`ui-screenshots` 工件 480 276 B（id 13082146726）；S05 为第六种位置 A + 10 行，S03 光标可见（176 px、主色 (0,122,255)、最大蓝过量 255） |
 | 2026-11-01 | B 层端到端准确率 | CI `ocr-accuracy-report` 工件（[运行 16](https://github.com/Asorijin/Tongji-MobileAppDev/actions/runs/41301338809)） | ✅ 40/40 张完成识别；字段级 429/440 = 97.5%；召回 237/248 = 95.6%；缺失精度 192/192；虚构 0；整卡 31/40 = 77.5% | 53.229 s；与运行 15 工件比对仅 `generatedAt`（11:04:54Z → 11:33:43Z）不同（第十一次逐字节相同的复跑）；`ocr-accuracy-report` 工件 id 13081399504（13 482 B）；S05 第六种位置见 `docs/ui-screenshot-comparison.md` §7.9 |
 | （Week 6 验收） | T01–T20 | `docs/test-suite.md` 全量 | 自动化部分已在运行 7 全部真实通过；人工清单（M1–M10）待执行 | 只记录真实结果；汇总报告 `docs/acceptance-report.md`（2026-11-01 编写，人工项与参考环境锁定如实列为待办） |
+| 2026-12-10 | XCTest + XCUITest（iOS 模拟器，CC-Rework / iOS 27.2） | `xcodebuild test-without-building … -destination 'platform=iOS Simulator,name=CC-Rework,OS=27.2'` | ✅ 87/87：CamCardCloneTests 57、CamCardDataTests 14、XCUITest 16 | Week 7 返修全量；**不跳过 VisionAccuracyTests**。B 层 40/40、字段级 415/440 = 94.3%、虚构 0；同机未修改 HEAD 基线 414/440 = 94.1%。日志 `build/test-full.log` |
+| 2026-12-10 | B 层同机基线对照 | 同上，`git archive HEAD` 复制到 `~/dev/cc-baseline` | 414/440 = 94.1%；整卡 20/40 | 用于区分「本轮改动收益」与「iOS 27.2 OCR 环境差异」；C01 website `.eau.cn` → `.edu.cn` 是本轮唯一逐卡变化 |
 
 ---
 
@@ -1335,3 +1340,58 @@ B 层 429/440（工件与运行 15 仅 `generatedAt` 不同）、截图 7 张。
   「离散状态」结论在十次采样上成立（`docs/ui-screenshot-comparison.md` §7.9）。S03 光标可见
   （176 px、(0,122,255)、最大蓝过量 255，是十次采样里最饱和的一次）。run 级时间
   11:18:56Z–11:34:04Z 与 job/step、工件 `expires_at` 一致，运行 11 的 +1 小时偏移连续五轮未复现。
+
+### 2.27 作业 1 返修：三份同学审核报告（Week 7，2026-12-10）
+
+**Prompt（实际使用的请求）**
+> 阅读桌面上 asohan 文件夹中的 HANDOFF 作业 1 文档，完成这个文档里的任务，不要动无关文件夹里的文件，
+> asohan 文件夹下还有另一个 agent 进程在工作。
+
+**工具与环境**：本轮由 Claude Code 完成（不是 TRAE）。Xcode 27.2 / iPhone 18 Pro / iOS 27.2 /
+简体中文 / 浅色；为避开另一个 agent 共用的模拟器，测试使用独立设备 `CC-Rework`
+（iPhone 18 Pro, iOS 27.2）。仓库复制到 `~/dev/cc-test` 构建，绕开桌面的 TCC 权限问题；
+源码改动仍落在 `~/Desktop/asohan/workspace/Tongji-MobileAppDev`。
+
+**修改范围（按 SDD 顺序）**
+
+| 缺陷（报告编号） | 规格 | 失败测试 | 实现 |
+| --- | --- | --- | --- |
+| 照片库空白页（B #1） | spec §4.2 模态选择器 | `testPhotoLibraryImportPresentsPicker` | `PhotoPicker`（PHPicker）+ `CameraPicker` 改为 fullScreenCover |
+| 无边界确认/切边/重拍（A-3、B #2、C F1–F3） | spec §4.3 边界确认页 | `testDetectsTiltedCardQuad` 之外的 `testDetectReturnsQuadWithoutWarping`；UI 全部扫描用例走 `scan-confirm-crop` | `BoundaryConfirmView`、`CardImageCorrector.detect`、`ScanSession.quad` |
+| 核对页缺卡面与 OCR 高亮（A-4、B #2、C F1） | spec §4.4/§4.6 | `testSaveAfterRecognitionAddsCard` 断言 `edit-card-image` / `ocr-highlight-count` | `CardTextExtractor.extract(from:)` 保留 blocks；`OCRImageOverlay` |
+| 详情缺原图与识别原文（C F4） | spec §4.7 | 同上断言 `detail-original-image` | `CardDetailView` 原图区块、全屏查看、`detail-raw-ocr-text` |
+| 邮箱 0/o、地址 Adaress、TLD eau（A-1、B #3） | spec §4.5 OCR 容错 | 6 个 `FieldParserTests` 新用例 | 标签 Levenshtein、局部混淆字符、域名标签纠错 |
+| 号码重排 / 末四位搜不到（A-2） | spec §4.5/§4.8 | `testPlusOneNumberUsesKnownCountryCode`、`testSearchNormalizesPhoneDigits` | 国家码表；`CardStore.search` 数字归一化 |
+| 保存后回列表（A-5、B #4） | spec §4.7 | `testSaveAfterRecognitionAddsCard` 改为断言详情页 | `onSaved` 回调 + NavigationPath + `save-success-banner` |
+| 空标签筛选无法清除（C F5） | spec §4.8 | `testEmptyTagFilterCanBeCleared` | 筛选横幅移出 List；空视图「清除筛选」 |
+| 缺日期分组与缩略图（B #5） | spec §4.1 | 现有 UI 用例回归 | 日期 Section + `CardRow` 缩略图；底栏按 §1.2 复刻边界不引入 |
+| VCF 写入 OCR 原文（A 其他观察） | spec §4.8 | `testRawOCRTextIsNotExportedAsNoteWhenNotesAreEmpty` | 删除 NOTE 回退 |
+| 左滑删除无确认（A 其他观察） | spec §4.1 | 手动路径 + 现有删除用例回归 | 列表左滑改为确认弹窗 |
+
+**红 → 绿证据**
+
+- 先跑新单测：8 个解析器/电话用例 + 1 个 vCard 用例 + 1 个搜索用例全部按预期失败
+  （`build/test-red.log`，如 C01 地址仍为 `Adaress: 1 Example Street`、`+1202 555 010 5`）。
+- 实现后再跑：`FieldParserTests` 35/35、`FixtureParserTests` 3/3、`CardStoreTests` 14/14 全绿。
+- UI 先失败在 `scan-confirm-crop` 不存在/保存后仍回列表，实现后 16/16 全绿。
+
+**回归结果（2026-12-10，独立模拟器 CC-Rework / iOS 27.2）**
+
+- `CamCardCloneTests`：57/57（FieldParser 35、FixtureParser 3、ImageCorrection 4、OCR 4、
+  ScannerDismissal 4、VCard 6、VisionAccuracy 1）
+- `CamCardDataTests`：14/14
+- `CamCardCloneUITests`：16/16（CardList 10、ExceptionPath 6），合计 87/87
+- B 层端到端：40/40 张完成识别，字段级 **415/440 = 94.3%**，虚构 0；
+  同机同数据集的**未修改 HEAD 基线**为 414/440 = 94.1%（`~/dev/cc-baseline`，同命令同设备）。
+  本轮唯一逐卡变化是 C01 website：基线 `www.example.eau.cn` → 返修后 `www.example.edu.cn`，
+  正是审核报告 B #3 的缺陷。旧文档中的 97.5% 来自 CI 的 iOS 18.5 环境，不能与本机 iOS 27.2
+  直接比较；本轮只引用同机基线，避免把环境差异当成收益。
+- 真实日志：`build/build.log`、`build/test-full.log`、`build/test-red.log`、
+  `build/ocr-accuracy-report.md`（均已复制到仓库 `build/`，不入 git）。
+- 截图证据：`docs/ui-screenshots/rework-2026-12-10/`（S01–S09，含边界确认页与照片选择器）。
+
+**尚未完成 / 如实说明**
+
+- 参考应用底栏的「首页 / 企业 / 我的」按 spec §1.2 不在复刻范围，本轮只补日期分组与缩略图。
+- 真实相机、真实相册选择仍需真机人工验证；模拟器只验证了 PHPicker 能模态弹出。
+- 未 `git push`；提交与推送需用户确认。
