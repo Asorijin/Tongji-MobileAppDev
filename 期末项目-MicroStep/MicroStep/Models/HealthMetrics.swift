@@ -47,8 +47,8 @@ enum HealthMetrics {
         var value: Double
     }
 
-    static func radar(entries: [DailyEntry]) -> [RadarAxis] {
-        let recent = recent(entries)
+    static func radar(entries: [DailyEntry], today: Date = Date()) -> [RadarAxis] {
+        let recent = recent(entries, endingAt: today)
         guard !recent.isEmpty else {
             return ["睡眠", "活动", "补水", "心情", "作息"].map { RadarAxis(name: $0, value: 0) }
         }
@@ -84,8 +84,8 @@ enum HealthMetrics {
     }
 
     /// 7 日趋势的一句话解读（规则生成，不调用模型）。
-    static func weeklyInsight(entries: [DailyEntry]) -> String {
-        let recent = recent(entries)
+    static func weeklyInsight(entries: [DailyEntry], today: Date = Date()) -> String {
+        let recent = recent(entries, endingAt: today)
         guard recent.count >= 3 else {
             return "再记录 2–3 天，我就能看出你的作息规律了。"
         }

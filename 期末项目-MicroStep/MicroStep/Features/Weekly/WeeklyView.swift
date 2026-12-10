@@ -10,7 +10,8 @@ struct WeeklyView: View {
     @State private var saveMessage: String?
     @State private var showPreview = false
 
-    private var entries: [DailyEntry] { env.store.recentSeven }
+    // 跟随开发者模式下的当前日期；默认就是今天。
+    private var entries: [DailyEntry] { HealthMetrics.recent(env.store.entries, endingAt: env.currentDay) }
 
     var body: some View {
         NavigationStack {
@@ -86,7 +87,7 @@ struct WeeklyView: View {
             Text("越靠外越好；久坐越长，作息分越低")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            RadarChartView(axes: HealthMetrics.radar(entries: env.store.entries))
+            RadarChartView(axes: HealthMetrics.radar(entries: env.store.entries, today: env.currentDay))
                 .frame(height: 280)
         }
         .card()
@@ -150,7 +151,7 @@ struct WeeklyView: View {
             Label("AI 解读", systemImage: "text.bubble.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.mint)
-            Text(HealthMetrics.weeklyInsight(entries: entries))
+            Text(HealthMetrics.weeklyInsight(entries: entries, today: env.currentDay))
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -264,8 +265,8 @@ struct WeeklyView: View {
         let sleep = averageSleep
         let steps = averageSteps
         let completed = completedCount
-        let streak = env.store.streak
-        let insight = HealthMetrics.weeklyInsight(entries: entries)
+        let streak = HealthMetrics.streak(entries: env.store.entries, today: env.currentDay)
+        let insight = HealthMetrics.weeklyInsight(entries: entries, today: env.currentDay)
         let range: String = {
             guard let first = entries.first?.day, let last = entries.last?.day else { return "" }
             let formatter = DateFormatter()
