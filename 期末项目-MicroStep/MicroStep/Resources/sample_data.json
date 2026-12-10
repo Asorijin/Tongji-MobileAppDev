@@ -222,7 +222,7 @@
           "mood": 2,
           "steps": 5100,
           "lateNight": true,
-          "adviceFocus": "restore",
+          "adviceFocus": null,
           "adviceCompleted": false
         }
       ]
@@ -449,7 +449,7 @@
           "mood": 3,
           "steps": 5400,
           "lateNight": false,
-          "adviceFocus": "move",
+          "adviceFocus": null,
           "adviceCompleted": false
         }
       ]
@@ -676,7 +676,7 @@
           "mood": 5,
           "steps": 9500,
           "lateNight": false,
-          "adviceFocus": "maintain",
+          "adviceFocus": null,
           "adviceCompleted": false
         }
       ]

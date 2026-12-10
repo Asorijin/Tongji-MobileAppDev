@@ -73,7 +73,7 @@ def make_days(profile, focus):
                 "steps": random.randrange(profile["steps"][0], profile["steps"][1], 100),
                 "lateNight": random.random() < profile["lateNightProb"],
                 # 往日数据默认“已生成建议 + 已完成”，今天保持待完成
-                "adviceFocus": focus,
+                "adviceFocus": focus if offset < 0 else None,
                 "adviceCompleted": offset < 0,
             }
         )
