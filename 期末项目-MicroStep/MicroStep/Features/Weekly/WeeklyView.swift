@@ -10,8 +10,29 @@ struct WeeklyView: View {
     @State private var saveMessage: String?
     @State private var showPreview = false
 
-    // 跟随开发者模式下的当前日期；默认就是今天。
-    private var entries: [DailyEntry] { HealthMetrics.recent(env.store.entries, endingAt: env.currentDay) }
+    /// 7 天窗口（含今天），跟随开发者模式的当前日期。
+    private var points: [WeekPoint] {
+        let calendar = Calendar.current
+        return (0..<7).compactMap { index in
+            guard let day = calendar.date(byAdding: .day, value: index - 6, to: env.currentDay) else { return nil }
+            let entry = env.store.entry(on: day)
+            let completed = entry?.adviceCompleted ?? false
+            return WeekPoint(
+                day: day,
+                sleepHours: completed ? (entry?.sleepHours ?? 0) : 0,
+                steps: completed ? (entry?.steps ?? 0) : 0,
+                completed: completed
+            )
+        }
+    }
+
+    /// 只统计已完成的那些天；没打卡的天不计入分母。
+    private var completedEntries: [DailyEntry] {
+        points.compactMap { point in
+            guard point.completed, let entry = env.store.entry(on: point.day) else { return nil }
+            return entry
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -58,10 +79,17 @@ struct WeeklyView: View {
     // MARK: - 概览
 
     private var summaryCard: some View {
-        HStack(spacing: 12) {
-            statTile("平均睡眠", String(format: "%.1f", averageSleep), "小时")
-            statTile("日均步数", "\(averageSteps)", "步")
-            statTile("完成建议", "\(completedCount)", "次")
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                statTile("平均睡眠", String(format: "%.1f", averageSleep), "小时")
+                statTile("日均步数", "\(averageSteps)", "步")
+                statTile("完成建议", "\(completedCount)", "次")
+            }
+            if completedEntries.count < 7 {
+                Text("本周有 \(7 - completedEntries.count) 天未打卡，平均值按已完成的 \(completedEntries.count) 天计算")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -87,7 +115,7 @@ struct WeeklyView: View {
             Text("越靠外越好；久坐越长，作息分越低")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            RadarChartView(axes: HealthMetrics.radar(entries: env.store.entries, today: env.currentDay))
+            RadarChartView(axes: HealthMetrics.radar(entries: completedEntries, today: env.currentDay))
                 .frame(height: 280)
         }
         .card()
@@ -98,10 +126,10 @@ struct WeeklyView: View {
     private var sleepChartCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("最近 7 天睡眠").font(.headline)
-            Chart(entries) { entry in
+            Chart(points) { point in
                 BarMark(
-                    x: .value("日期", entry.day, unit: .day),
-                    y: .value("睡眠", entry.sleepHours)
+                    x: .value("日期", point.day, unit: .day),
+                    y: .value("睡眠", point.sleepHours)
                 )
                 .foregroundStyle(Theme.sky.gradient)
                 .cornerRadius(5)
@@ -120,16 +148,16 @@ struct WeeklyView: View {
     private var stepChartCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("最近 7 天步数").font(.headline)
-            Chart(entries) { entry in
+            Chart(points) { point in
                 LineMark(
-                    x: .value("日期", entry.day, unit: .day),
-                    y: .value("步数", entry.steps)
+                    x: .value("日期", point.day, unit: .day),
+                    y: .value("步数", point.steps)
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(Theme.mint)
                 AreaMark(
-                    x: .value("日期", entry.day, unit: .day),
-                    y: .value("步数", entry.steps)
+                    x: .value("日期", point.day, unit: .day),
+                    y: .value("步数", point.steps)
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(LinearGradient(colors: [Theme.mint.opacity(0.4), .clear], startPoint: .top, endPoint: .bottom))
@@ -151,7 +179,7 @@ struct WeeklyView: View {
             Label("AI 解读", systemImage: "text.bubble.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.mint)
-            Text(HealthMetrics.weeklyInsight(entries: entries, today: env.currentDay))
+            Text(HealthMetrics.weeklyInsight(entries: completedEntries, today: env.currentDay))
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -248,15 +276,16 @@ struct WeeklyView: View {
     // MARK: - 计算
 
     private var averageSleep: Double {
-        HealthMetrics.average(entries.map(\.sleepHours))
+        HealthMetrics.average(completedEntries.map(\.sleepHours))
     }
 
     private var averageSteps: Int {
-        entries.isEmpty ? 0 : entries.reduce(0) { $0 + $1.steps } / entries.count
+        guard !completedEntries.isEmpty else { return 0 }
+        return completedEntries.reduce(0) { $0 + $1.steps } / completedEntries.count
     }
 
     private var completedCount: Int {
-        entries.filter(\.adviceCompleted).count
+        completedEntries.filter(\.adviceCompleted).count
     }
 
     private func renderPoster() {
@@ -266,9 +295,9 @@ struct WeeklyView: View {
         let steps = averageSteps
         let completed = completedCount
         let streak = HealthMetrics.streak(entries: env.store.entries, today: env.currentDay)
-        let insight = HealthMetrics.weeklyInsight(entries: entries, today: env.currentDay)
+        let insight = HealthMetrics.weeklyInsight(entries: completedEntries, today: env.currentDay)
         let range: String = {
-            guard let first = entries.first?.day, let last = entries.last?.day else { return "" }
+            guard let first = points.first?.day, let last = points.last?.day else { return "" }
             let formatter = DateFormatter()
             formatter.dateFormat = "M月d日"
             return "\(formatter.string(from: first)) – \(formatter.string(from: last))"
@@ -301,4 +330,12 @@ struct WeeklyView: View {
             Task { @MainActor in saveMessage = "海报已保存，可以在「照片」里找到。" }
         }
     }
+}
+
+private struct WeekPoint: Identifiable {
+    let day: Date
+    let sleepHours: Double
+    let steps: Int
+    let completed: Bool
+    var id: Date { day }
 }
