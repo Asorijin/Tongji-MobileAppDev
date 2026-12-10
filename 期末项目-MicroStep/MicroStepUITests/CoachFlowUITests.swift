@@ -129,4 +129,34 @@ final class CoachFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["day-forward"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["day-reset"].exists, "日期偏移后应能回到今天")
     }
+
+    func testDeveloperModeAllowsUndoCompletion() {
+        let app = launch()
+
+        app.tabBars.buttons["我的"].tap()
+        let toggle = app.buttons["developer-mode-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+        toggle.tap()
+        app.tabBars.buttons["今日"].tap()
+
+        let generate = app.buttons["generate-advice"]
+        XCTAssertTrue(generate.waitForExistence(timeout: 20))
+        generate.tap()
+        XCTAssertTrue(app.staticTexts["advice-title"].waitForExistence(timeout: 20))
+
+        let complete = app.buttons["complete-advice"]
+        complete.tap()
+        XCTAssertTrue(app.staticTexts["恭喜完成今日任务"].waitForExistence(timeout: 5))
+        _ = app.staticTexts["恭喜完成今日任务"].waitForNonExistence(timeout: 6)
+
+        XCTAssertEqual(complete.label, "取消打卡", "开发者模式下应能取消打卡")
+        complete.tap()
+        let undone = NSPredicate(format: "label CONTAINS '我完成了'")
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: undone, object: complete)], timeout: 5),
+            .completed,
+            "取消打卡后没有回到待完成"
+        )
+    }
 }

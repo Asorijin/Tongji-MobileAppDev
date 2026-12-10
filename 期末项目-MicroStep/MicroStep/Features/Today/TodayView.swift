@@ -346,6 +346,8 @@ struct TodayView: View {
 
     private func complete(_ advice: Advice) {
         guard var entry = env.store.entry(on: env.currentDay) else { return }
+        // 取消打卡只在开发者模式下开放，避免演示时误触
+        if entry.adviceCompleted && !env.developerMode { return }
         let wasCompleted = entry.adviceCompleted
         entry.adviceCompleted.toggle()
         env.store.upsert(entry)

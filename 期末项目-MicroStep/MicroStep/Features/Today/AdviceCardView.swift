@@ -71,7 +71,7 @@ struct AdviceCardView: View {
                 .accessibilityIdentifier("speak-advice")
 
                 Button(action: onComplete) {
-                    Label(completedToday ? "已完成" : "我完成了", systemImage: completedToday ? "checkmark.circle.fill" : "checkmark.circle")
+                    Label(completeButtonTitle, systemImage: completedToday ? "checkmark.circle.fill" : "checkmark.circle")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 11)
@@ -79,6 +79,7 @@ struct AdviceCardView: View {
                         .foregroundStyle(completedToday ? .black : tint)
                 }
                 .buttonStyle(.plain)
+                .disabled(completedToday && !env.developerMode)
                 .accessibilityIdentifier("complete-advice")
             }
         }
@@ -97,6 +98,11 @@ struct AdviceCardView: View {
     }
 
     private var completedToday: Bool {
-        env.store.today?.adviceCompleted ?? false
+        env.store.entry(on: env.currentDay)?.adviceCompleted ?? false
+    }
+
+    private var completeButtonTitle: String {
+        if !completedToday { return "我完成了" }
+        return env.developerMode ? "取消打卡" : "已完成"
     }
 }

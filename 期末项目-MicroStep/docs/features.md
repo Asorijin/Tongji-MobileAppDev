@@ -293,6 +293,7 @@ DailyEntry[] ──HealthMetrics.modelFeatures──▶ [7 个 Double]
 
 - 「我的」→「开发者」打开开关；开启后「今日」底部出现「前一天 / 后一天」与「回到今天」。
 - 日期偏移会同时作用于打卡读写、连续天数、建议的特征窗口；「后一天」不能越过今天。
+- 开发者模式下已完成的任务可以点「取消打卡」回到待完成，记录同步写回；非开发者模式下「已完成」按钮为只读。
 - 关闭开关或点「回到今天」后偏移归零。
 
 **实现**：`App/AppEnvironment.swift`（`developerMode`、`dayOffset`、`currentDay`、`shiftDay(by:)`、`resetDay()`）、`Features/Today/TodayView.swift:developerDayBar`、`Features/Profile/ProfileView.swift`
