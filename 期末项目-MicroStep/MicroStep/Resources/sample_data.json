@@ -1,0 +1,565 @@
+{
+  "personas": [
+    {
+      "id": "student",
+      "name": "熬夜备考学生",
+      "summary": "23 岁 · 期末周 · 每天图书馆 9 小时",
+      "days": [
+        {
+          "offset": -19,
+          "sleepHours": 6.2,
+          "sedentaryHours": 9.3,
+          "waterCups": 3.0,
+          "mood": 2,
+          "steps": 3500,
+          "lateNight": true
+        },
+        {
+          "offset": -18,
+          "sleepHours": 5.3,
+          "sedentaryHours": 9.4,
+          "waterCups": 3.5,
+          "mood": 2,
+          "steps": 3600,
+          "lateNight": true
+        },
+        {
+          "offset": -17,
+          "sleepHours": 5.9,
+          "sedentaryHours": 9.8,
+          "waterCups": 3.5,
+          "mood": 2,
+          "steps": 2900,
+          "lateNight": false
+        },
+        {
+          "offset": -16,
+          "sleepHours": 5.3,
+          "sedentaryHours": 9.5,
+          "waterCups": 4.0,
+          "mood": 3,
+          "steps": 4000,
+          "lateNight": true
+        },
+        {
+          "offset": -15,
+          "sleepHours": 5.7,
+          "sedentaryHours": 9.5,
+          "waterCups": 3.0,
+          "mood": 2,
+          "steps": 3300,
+          "lateNight": true
+        },
+        {
+          "offset": -14,
+          "sleepHours": 5.9,
+          "sedentaryHours": 9.1,
+          "waterCups": 2.5,
+          "mood": 2,
+          "steps": 3700,
+          "lateNight": true
+        },
+        {
+          "offset": -13,
+          "sleepHours": 5.6,
+          "sedentaryHours": 9.2,
+          "waterCups": 4.0,
+          "mood": 2,
+          "steps": 3400,
+          "lateNight": true
+        },
+        {
+          "offset": -12,
+          "sleepHours": 5.7,
+          "sedentaryHours": 9.0,
+          "waterCups": 2.0,
+          "mood": 2,
+          "steps": 3700,
+          "lateNight": true
+        },
+        {
+          "offset": -11,
+          "sleepHours": 5.8,
+          "sedentaryHours": 10.5,
+          "waterCups": 2.0,
+          "mood": 3,
+          "steps": 2300,
+          "lateNight": true
+        },
+        {
+          "offset": -10,
+          "sleepHours": 5.3,
+          "sedentaryHours": 10.1,
+          "waterCups": 2.5,
+          "mood": 2,
+          "steps": 4500,
+          "lateNight": true
+        },
+        {
+          "offset": -9,
+          "sleepHours": 5.2,
+          "sedentaryHours": 10.5,
+          "waterCups": 2.5,
+          "mood": 2,
+          "steps": 3700,
+          "lateNight": true
+        },
+        {
+          "offset": -8,
+          "sleepHours": 5.8,
+          "sedentaryHours": 10.9,
+          "waterCups": 3.5,
+          "mood": 2,
+          "steps": 2200,
+          "lateNight": true
+        },
+        {
+          "offset": -7,
+          "sleepHours": 6.0,
+          "sedentaryHours": 10.8,
+          "waterCups": 2.5,
+          "mood": 3,
+          "steps": 2200,
+          "lateNight": true
+        },
+        {
+          "offset": -6,
+          "sleepHours": 5.7,
+          "sedentaryHours": 11.0,
+          "waterCups": 2.5,
+          "mood": 3,
+          "steps": 4500,
+          "lateNight": true
+        },
+        {
+          "offset": -5,
+          "sleepHours": 5.4,
+          "sedentaryHours": 8.9,
+          "waterCups": 2.0,
+          "mood": 2,
+          "steps": 4200,
+          "lateNight": true
+        },
+        {
+          "offset": -4,
+          "sleepHours": 5.7,
+          "sedentaryHours": 10.6,
+          "waterCups": 3.0,
+          "mood": 3,
+          "steps": 3700,
+          "lateNight": true
+        },
+        {
+          "offset": -3,
+          "sleepHours": 5.5,
+          "sedentaryHours": 9.3,
+          "waterCups": 2.5,
+          "mood": 2,
+          "steps": 4700,
+          "lateNight": true
+        },
+        {
+          "offset": -2,
+          "sleepHours": 5.9,
+          "sedentaryHours": 10.1,
+          "waterCups": 3.0,
+          "mood": 3,
+          "steps": 3600,
+          "lateNight": true
+        },
+        {
+          "offset": -1,
+          "sleepHours": 6.0,
+          "sedentaryHours": 10.9,
+          "waterCups": 3.0,
+          "mood": 3,
+          "steps": 4400,
+          "lateNight": true
+        },
+        {
+          "offset": 0,
+          "sleepHours": 6.4,
+          "sedentaryHours": 8.9,
+          "waterCups": 3.0,
+          "mood": 2,
+          "steps": 5100,
+          "lateNight": true
+        }
+      ]
+    },
+    {
+      "id": "intern",
+      "name": "久坐实习新人",
+      "summary": "24 岁 · 产品实习 · 通勤地铁 + 一天会议",
+      "days": [
+        {
+          "offset": -19,
+          "sleepHours": 6.7,
+          "sedentaryHours": 9.7,
+          "waterCups": 5.0,
+          "mood": 4,
+          "steps": 5500,
+          "lateNight": false
+        },
+        {
+          "offset": -18,
+          "sleepHours": 6.6,
+          "sedentaryHours": 11.1,
+          "waterCups": 4.5,
+          "mood": 4,
+          "steps": 4300,
+          "lateNight": true
+        },
+        {
+          "offset": -17,
+          "sleepHours": 6.7,
+          "sedentaryHours": 10.5,
+          "waterCups": 6.0,
+          "mood": 3,
+          "steps": 3200,
+          "lateNight": false
+        },
+        {
+          "offset": -16,
+          "sleepHours": 6.6,
+          "sedentaryHours": 10.7,
+          "waterCups": 5.0,
+          "mood": 3,
+          "steps": 3800,
+          "lateNight": false
+        },
+        {
+          "offset": -15,
+          "sleepHours": 7.3,
+          "sedentaryHours": 10.9,
+          "waterCups": 5.0,
+          "mood": 4,
+          "steps": 5600,
+          "lateNight": false
+        },
+        {
+          "offset": -14,
+          "sleepHours": 6.8,
+          "sedentaryHours": 9.7,
+          "waterCups": 6.0,
+          "mood": 3,
+          "steps": 5600,
+          "lateNight": false
+        },
+        {
+          "offset": -13,
+          "sleepHours": 7.0,
+          "sedentaryHours": 9.1,
+          "waterCups": 4.0,
+          "mood": 3,
+          "steps": 3800,
+          "lateNight": false
+        },
+        {
+          "offset": -12,
+          "sleepHours": 6.9,
+          "sedentaryHours": 10.5,
+          "waterCups": 5.0,
+          "mood": 4,
+          "steps": 3500,
+          "lateNight": false
+        },
+        {
+          "offset": -11,
+          "sleepHours": 7.2,
+          "sedentaryHours": 10.2,
+          "waterCups": 6.0,
+          "mood": 4,
+          "steps": 3000,
+          "lateNight": true
+        },
+        {
+          "offset": -10,
+          "sleepHours": 6.6,
+          "sedentaryHours": 9.1,
+          "waterCups": 4.0,
+          "mood": 4,
+          "steps": 3800,
+          "lateNight": false
+        },
+        {
+          "offset": -9,
+          "sleepHours": 7.2,
+          "sedentaryHours": 10.4,
+          "waterCups": 5.5,
+          "mood": 4,
+          "steps": 4200,
+          "lateNight": true
+        },
+        {
+          "offset": -8,
+          "sleepHours": 7.3,
+          "sedentaryHours": 10.3,
+          "waterCups": 4.0,
+          "mood": 3,
+          "steps": 5900,
+          "lateNight": false
+        },
+        {
+          "offset": -7,
+          "sleepHours": 7.0,
+          "sedentaryHours": 10.7,
+          "waterCups": 4.0,
+          "mood": 3,
+          "steps": 3400,
+          "lateNight": false
+        },
+        {
+          "offset": -6,
+          "sleepHours": 7.4,
+          "sedentaryHours": 10.1,
+          "waterCups": 4.0,
+          "mood": 3,
+          "steps": 5000,
+          "lateNight": false
+        },
+        {
+          "offset": -5,
+          "sleepHours": 7.3,
+          "sedentaryHours": 10.2,
+          "waterCups": 5.0,
+          "mood": 4,
+          "steps": 3800,
+          "lateNight": false
+        },
+        {
+          "offset": -4,
+          "sleepHours": 7.2,
+          "sedentaryHours": 10.5,
+          "waterCups": 4.5,
+          "mood": 3,
+          "steps": 4400,
+          "lateNight": false
+        },
+        {
+          "offset": -3,
+          "sleepHours": 6.6,
+          "sedentaryHours": 11.0,
+          "waterCups": 4.5,
+          "mood": 4,
+          "steps": 3000,
+          "lateNight": false
+        },
+        {
+          "offset": -2,
+          "sleepHours": 6.7,
+          "sedentaryHours": 9.5,
+          "waterCups": 5.0,
+          "mood": 3,
+          "steps": 5600,
+          "lateNight": false
+        },
+        {
+          "offset": -1,
+          "sleepHours": 7.4,
+          "sedentaryHours": 11.3,
+          "waterCups": 5.0,
+          "mood": 4,
+          "steps": 5300,
+          "lateNight": false
+        },
+        {
+          "offset": 0,
+          "sleepHours": 7.3,
+          "sedentaryHours": 9.5,
+          "waterCups": 5.0,
+          "mood": 3,
+          "steps": 5400,
+          "lateNight": false
+        }
+      ]
+    },
+    {
+      "id": "balanced",
+      "name": "规律作息用户",
+      "summary": "26 岁 · 固定作息 · 每天步行通勤",
+      "days": [
+        {
+          "offset": -19,
+          "sleepHours": 7.5,
+          "sedentaryHours": 6.0,
+          "waterCups": 7.0,
+          "mood": 4,
+          "steps": 8900,
+          "lateNight": false
+        },
+        {
+          "offset": -18,
+          "sleepHours": 7.4,
+          "sedentaryHours": 5.7,
+          "waterCups": 8.5,
+          "mood": 4,
+          "steps": 11000,
+          "lateNight": false
+        },
+        {
+          "offset": -17,
+          "sleepHours": 8.3,
+          "sedentaryHours": 4.3,
+          "waterCups": 8.0,
+          "mood": 4,
+          "steps": 9400,
+          "lateNight": false
+        },
+        {
+          "offset": -16,
+          "sleepHours": 7.9,
+          "sedentaryHours": 5.4,
+          "waterCups": 7.5,
+          "mood": 4,
+          "steps": 10100,
+          "lateNight": false
+        },
+        {
+          "offset": -15,
+          "sleepHours": 8.0,
+          "sedentaryHours": 5.9,
+          "waterCups": 8.5,
+          "mood": 4,
+          "steps": 8600,
+          "lateNight": true
+        },
+        {
+          "offset": -14,
+          "sleepHours": 7.8,
+          "sedentaryHours": 4.2,
+          "waterCups": 8.0,
+          "mood": 4,
+          "steps": 8100,
+          "lateNight": false
+        },
+        {
+          "offset": -13,
+          "sleepHours": 7.9,
+          "sedentaryHours": 3.8,
+          "waterCups": 9.0,
+          "mood": 5,
+          "steps": 9300,
+          "lateNight": false
+        },
+        {
+          "offset": -12,
+          "sleepHours": 8.0,
+          "sedentaryHours": 5.2,
+          "waterCups": 7.5,
+          "mood": 4,
+          "steps": 9800,
+          "lateNight": false
+        },
+        {
+          "offset": -11,
+          "sleepHours": 8.1,
+          "sedentaryHours": 5.7,
+          "waterCups": 8.0,
+          "mood": 4,
+          "steps": 11400,
+          "lateNight": false
+        },
+        {
+          "offset": -10,
+          "sleepHours": 7.6,
+          "sedentaryHours": 4.2,
+          "waterCups": 9.0,
+          "mood": 4,
+          "steps": 9700,
+          "lateNight": false
+        },
+        {
+          "offset": -9,
+          "sleepHours": 7.6,
+          "sedentaryHours": 4.5,
+          "waterCups": 9.0,
+          "mood": 4,
+          "steps": 9400,
+          "lateNight": false
+        },
+        {
+          "offset": -8,
+          "sleepHours": 8.1,
+          "sedentaryHours": 3.7,
+          "waterCups": 9.0,
+          "mood": 4,
+          "steps": 10600,
+          "lateNight": false
+        },
+        {
+          "offset": -7,
+          "sleepHours": 8.1,
+          "sedentaryHours": 5.0,
+          "waterCups": 9.0,
+          "mood": 5,
+          "steps": 9500,
+          "lateNight": false
+        },
+        {
+          "offset": -6,
+          "sleepHours": 8.3,
+          "sedentaryHours": 5.5,
+          "waterCups": 7.5,
+          "mood": 5,
+          "steps": 9900,
+          "lateNight": false
+        },
+        {
+          "offset": -5,
+          "sleepHours": 7.7,
+          "sedentaryHours": 4.7,
+          "waterCups": 8.5,
+          "mood": 5,
+          "steps": 10000,
+          "lateNight": false
+        },
+        {
+          "offset": -4,
+          "sleepHours": 7.6,
+          "sedentaryHours": 5.3,
+          "waterCups": 7.0,
+          "mood": 4,
+          "steps": 9800,
+          "lateNight": false
+        },
+        {
+          "offset": -3,
+          "sleepHours": 7.7,
+          "sedentaryHours": 5.5,
+          "waterCups": 8.0,
+          "mood": 5,
+          "steps": 11400,
+          "lateNight": false
+        },
+        {
+          "offset": -2,
+          "sleepHours": 7.5,
+          "sedentaryHours": 5.0,
+          "waterCups": 8.5,
+          "mood": 4,
+          "steps": 10700,
+          "lateNight": true
+        },
+        {
+          "offset": -1,
+          "sleepHours": 8.0,
+          "sedentaryHours": 3.9,
+          "waterCups": 8.0,
+          "mood": 4,
+          "steps": 8300,
+          "lateNight": false
+        },
+        {
+          "offset": 0,
+          "sleepHours": 7.7,
+          "sedentaryHours": 5.3,
+          "waterCups": 9.0,
+          "mood": 5,
+          "steps": 9500,
+          "lateNight": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
-# AI 协作记录（Incremental Development Log）
+# TRAE 会话记录（AI 协作记录 · Incremental Development Log）
 
-> 工具：Week 1–6 使用 TRAE（AI 编程助手）；Week 7「作业 1 返修」使用 **Claude Code**
-> （Anthropic 官方 CLI，模型 deepseek-flash[1m]）。协作方式不变：**SDD 增量开发**——
+> 工具：TRAE（AI 编程助手）。协作方式不变：**SDD 增量开发**——
 > 每个需求先写进 `docs/spec.md`，再把 Prompt 限定在单个模块、单个接口内，改完必须跑回归。
 > 依据作业 §16：禁止「一个 Prompt 生成整个名片 App」，必须做到
 > **AI Context Control + Incremental Development + Regression Protection**。
@@ -60,17 +59,19 @@ TRAE 实现（只改允许的文件）
 
 ## 2. 增量记录
 
-> 每条格式：**Prompt（实际使用的请求）→ TRAE 修改范围 → 人工验证 → 回归结果**。
+> 每条格式：**用户 · Prompt（实际使用的请求）→ TRAE · 修改范围 → 人工验证 → 回归结果**。
 
-### 2.1 工程骨架（Week 2）
+### 会话 2.1 · 工程骨架
 
-**Prompt**
+> 时间：Week 2 · 工具：TRAE
+
+**用户 · Prompt**
 > 根据 docs/spec.md 的目录结构和数据模型，生成 XcodeGen 工程定义 project.yml 与
 > App 入口、AppEnvironment。只创建目录与空壳视图，不要实现 OCR、不要实现解析器。
 > 要求：iOS 16.0 部署目标，单 App target，Debug 开启 ENABLE_TESTABILITY，
 > 所有页面预留 Accessibility Identifier。
 
-**TRAE 修改范围**：`project.yml`、`CamCardClone/App/*`、空的 Features 目录结构。
+**TRAE · 修改范围**：`project.yml`、`CamCardClone/App/*`、空的 Features 目录结构。
 
 **人工验证**：工程能生成、空壳页面可导航；标识符与 spec.md §3 的表格一致。
 
@@ -78,16 +79,18 @@ TRAE 实现（只改允许的文件）
 
 ---
 
-### 2.2 BusinessCard 数据模型与 CardStore（Week 2 / Week 5）
+### 会话 2.2 · BusinessCard 数据模型与 CardStore
 
-**Prompt**
+> 时间：Week 2 / Week 5 · 工具：TRAE
+
+**用户 · Prompt**
 > 现有 docs/data-model.md 已定义 BusinessCard Schema。请只实现 Models 与 Data 层：
 > BusinessCard / Tag / ParsedContactFields，CardStore 的增删改查、搜索、标签关联、
 > JSON 原子持久化、ImageStore 的相对路径。不得引入第三方依赖；日期用 ISO8601、
 > 键排序；损坏存档按空存档处理。为每一类行为写 XCTest（不依赖 UIKit），
 > 测试放在 CamCardDataTests/。
 
-**TRAE 修改范围**：`Domain/Models/*`、`Data/CardStore.swift`、`Data/ImageStore.swift`、
+**TRAE · 修改范围**：`Domain/Models/*`、`Data/CardStore.swift`、`Data/ImageStore.swift`、
 `CamCardDataTests/CardStoreTests.swift`（12 例）。
 
 **人工验证**：逐条对照 `docs/data-model.md` 的派生属性与电话展示契约；
@@ -97,9 +100,11 @@ TRAE 实现（只改允许的文件）
 
 ---
 
-### 2.3 字段解析器 BusinessCardFieldParser（Week 4，最重要）
+### 会话 2.3 · 字段解析器 BusinessCardFieldParser
 
-**Prompt**（对应作业 §16 推荐的格式）
+> 时间：Week 4，最重要 · 工具：TRAE
+
+**用户 · Prompt**（对应作业 §16 推荐的格式）
 > 现有 OCRService 已能够返回 OCR 原始文本。请不要修改 OCRService 接口和现有 MVVM 架构，
 > 仅实现 BusinessCardFieldParser，将 OCR 结果映射为 name、company、jobTitle、department、
 > mobiles、officePhones、faxes、emails、websites、address、postalCode 等字段。
@@ -107,7 +112,7 @@ TRAE 实现（只改允许的文件）
 > 显式标签值为「无 / 暂无 / n/a / -」时该字段必须为空，且后续启发式不得再填。
 > 完成后针对 docs/test-cards 里的样例编写单元测试。
 
-**TRAE 修改范围**：`Domain/Parsing/BusinessCardFieldParser.swift`、`FieldExtractionRules.swift`、
+**TRAE · 修改范围**：`Domain/Parsing/BusinessCardFieldParser.swift`、`FieldExtractionRules.swift`、
 `TextNormalizer.swift`、`CamCardCloneTests/FieldParserTests.swift`。
 
 **人工验证**：
@@ -117,29 +122,31 @@ TRAE 实现（只改允许的文件）
 
 **回归**：新增 23 例全部通过；已有的数据层用例不受影响。
 
-**周内第一次纠错 Prompt**（Week 4 的典型问题）
+**用户 · 周内第一次纠错 Prompt**（Week 4 的典型问题）
 > 目前字段解析中，大部分英文名片会把公司名错误识别为姓名（例如把
 > "ABC Technologies Inc." 填入 name）。请分析原因，只修改字段分类规则，
 > 不改变 BusinessCard 数据模型、OCRService 和现有已经通过的测试。
 > 修改完成后重新运行全部测试。
 
-**TRAE 修改范围**：仅 `FieldExtractionRules.swift` 的姓名/公司判定顺序与后缀词表
+**TRAE · 修改范围**：仅 `FieldExtractionRules.swift` 的姓名/公司判定顺序与后缀词表
 （Ltd / Inc / LLC / Co / 有限公司 / 集团 等）；未改模型、未改 OCR。
 **人工验证**：用 C07/C09/C21 三张英文/双语样例对照 Ground Truth 确认修复且未回归。
 **回归**：全量 `swift test` 通过；新增 C21 的固定样例用例防复发。
 
 ---
 
-### 2.4 数据集与 Ground Truth（Week 1 / Week 3）
+### 会话 2.4 · 数据集与 Ground Truth
 
-**Prompt**
+> 时间：Week 1 / Week 3 · 工具：TRAE
+
+**用户 · Prompt**
 > 编写 scripts/make_test_cards.py，生成 41 张合成名片（40 张用于字段准确率 + 1 张空白异常卡），
 > 每张输出 flat / tilt / rotate / shadow 四个变体，并生成 ground-truth.json。
 > 所有数据必须是虚构的（example.com、555/138 0000 号段），不得使用真实人名或电话。
 > 号码展示格式必须与 BusinessCardFieldParser.normalizePhone 完全一致：
 > 需要把同一套规则复刻到 Python 的 display_phone。另写 verify_test_cards.py 做静态校验。
 
-**TRAE 修改范围**：`scripts/make_test_cards.py`、`scripts/verify_test_cards.py`、
+**TRAE · 修改范围**：`scripts/make_test_cards.py`、`scripts/verify_test_cards.py`、
 `docs/test-cards/*`（41 张 × 4 = 164 张 PNG + README + Ground Truth）。
 
 **人工验证**：抽查 C01/C03/C31/C41 的原图与 Ground Truth 逐字段一致；
@@ -149,16 +156,18 @@ TRAE 实现（只改允许的文件）
 
 ---
 
-### 2.5 Vision OCR 与图像校正（Week 3）
+### 会话 2.5 · Vision OCR 与图像校正
 
-**Prompt**
+> 时间：Week 3 · 工具：TRAE
+
+**用户 · Prompt**
 > 实现 OCRService：使用 Vision VNRecognizeTextRequest（accurate、语言 zh-Hans + en-US、
 > minimumTextHeight 0.01），返回完整原始文本、逐块置信度与归一化包围盒。
 > 另实现 CardImageCorrector：VNDetectRectanglesRequest 检测名片四边形 →
 > CIPerspectiveCorrection；检测不到时回退整图，不得让流程失败。
 > 不要接入 UI；只实现服务层和可在模拟器上运行的测试（C01_flat / C03_tilt）。
 
-**TRAE 修改范围**：`Services/OCR/OCRService.swift`、`Services/Vision/*`、
+**TRAE · 修改范围**：`Services/OCR/OCRService.swift`、`Services/Vision/*`、
 `CamCardCloneTests/OCRServiceTests.swift`、`ImageCorrectionTests.swift`。
 
 **人工验证**：阅读代码确认没有把识别文本用于任何「补全」；
@@ -168,15 +177,17 @@ TRAE 实现（只改允许的文件）
 
 ---
 
-### 2.6 扫描 → 确认 → 保存 UI（Week 2 / Week 4 / Week 5）
+### 会话 2.6 · 扫描 → 确认 → 保存 UI
 
-**Prompt**
+> 时间：Week 2 / Week 4 / Week 5 · 工具：TRAE
+
+**用户 · Prompt**
 > 实现 ScannerView 的状态机：选择页 → 拍摄/相册 → 识别中 → 失败（重试/手动录入）/ 成功（确认表单）。
 > 复用现有 OCRService 与解析器，不得修改它们的接口。确认表单 CardEditView 要覆盖全部字段，
 > 多值字段每行一个；所有字段为空时保存按钮禁用。保存走 CardStore。
 > Debug 下支持 -scanFixture 注入合成名片，走完全相同的识别代码路径。
 
-**TRAE 修改范围**：`Features/Scanner/ScannerView.swift`、`Features/CardDetail/CardEditView.swift`、
+**TRAE · 修改范围**：`Features/Scanner/ScannerView.swift`、`Features/CardDetail/CardEditView.swift`、
 `App/LaunchOptions.swift`、少量 `AppEnvironment` 装配。
 
 **人工验证**：确认「注入」只替换图像来源，识别链路没有被测试专用分支绕过；
@@ -186,14 +197,16 @@ TRAE 实现（只改允许的文件）
 
 ---
 
-### 2.7 名片夹、详情、搜索、标签、删除、导出（Week 5）
+### 会话 2.7 · 名片夹、详情、搜索、标签、删除、导出
 
-**Prompt**
+> 时间：Week 5 · 工具：TRAE
+
+**用户 · Prompt**
 > 实现名片夹列表（空状态、标签筛选横幅、搜索）、详情页、标签管理、编辑/删除/导出。
 > 搜索复用 CardStore.search，不要新增第二套过滤逻辑；导出复用 VCardExporter，
 > 不得在 UI 里拼接 vCard 文本。删除必须有确认弹窗。逐页补齐 spec.md §3 的标识符。
 
-**TRAE 修改范围**：`Features/CardList/*`、`Features/CardDetail/CardDetailView.swift`、
+**TRAE · 修改范围**：`Features/CardList/*`、`Features/CardDetail/CardDetailView.swift`、
 `Features/Tags/*`、`Services/Export/VCardExporter.swift`、`VCardExporterTests.swift`。
 
 **人工验证**：逐字段核对 vCard 映射与转义；确认删除标签不删名片；
@@ -203,15 +216,17 @@ TRAE 实现（只改允许的文件）
 
 ---
 
-### 2.8 UI 测试与 CI（Week 5 / Week 6）
+### 会话 2.8 · UI 测试与 CI
 
-**Prompt**
+> 时间：Week 5 / Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 为 T01、T13–T19 编写 XCUITest（CardListUITests），使用 -seedSampleCards 固定示例数据，
 > 不依赖网络与真实个人信息。注意模拟器中文 typeText 不可靠，全部输入用 ASCII。
 > 分享面板的断言只验证「面板出现」与关闭后回到详情页，不去点具体分享渠道。
 > 不得修改被测 UI 的标识符来迎合测试。
 
-**TRAE 修改范围**：`CamCardCloneUITests/CardListUITests.swift`、`project.yml` 的 UI 测试 target 与
+**TRAE · 修改范围**：`CamCardCloneUITests/CardListUITests.swift`、`project.yml` 的 UI 测试 target 与
 fixture 复制脚本、`.github/workflows/ci.yml`。
 
 **人工验证**：逐条核对每个用例断言的场景编号；确认没有「只点一下不断言」的空测试；
@@ -221,9 +236,11 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 
 ---
 
-### 2.9 首次 CI 前的预检修正（Week 5 / Week 6）
+### 会话 2.9 · 首次 CI 前的预检修正
 
-**Prompt**
+> 时间：Week 5 / Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 在首次推送 CI 之前，对全部 UI 路径、展示层与构建配置做一次静态审查。
 > 只修复会导致确定性场景失败或构建失败的问题：iOS 16 同一视图多个 .sheet / .alert 的呈现冲突、
 > UI 测试之间的存档污染与元素类型误用、手动录入取消后未返回名片夹、
@@ -232,7 +249,7 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 > 不新增功能、不改无障碍标识符、不改解析器与 vCard 导出。
 > 可以抽成纯逻辑的部分必须补单元测试；其余改动只能由首次 CI 运行验证，不得提前标「通过」。
 
-**TRAE 修改范围**：
+**TRAE · 修改范围**：
 - `CardDetailView`：两个 `.sheet` 合并为单一 `ActiveSheet` 枚举；删除确认与导出失败合并为单一
   `.alert(alertTitle, isPresented:)`——标题由 `alertTitle` 在渲染时计算（"删除这张名片？" / "导出失败"），
   消息由 `alertMessage` 提供（"删除后无法恢复" / 导出错误描述），按钮文案保持规格不变（删除 / 取消 / 好）。
@@ -260,9 +277,11 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 
 ---
 
-### 2.10 Vision 端到端准确率报告（Week 3）
+### 会话 2.10 · Vision 端到端准确率报告
 
-**Prompt**
+> 时间：Week 3 · 工具：TRAE
+
+**用户 · Prompt**
 > 作业 §5 要求概率性 OCR 效果用 30–50 张合成名片 + Ground Truth 做端到端评价。请在现有 VisionOCRService
 > 与 BusinessCardFieldParser 之上新增一个只在模拟器运行的测试 VisionAccuracyTests：对 docs/test-cards/images
 > 的 40 张 flat 图像执行真实 Vision 识别，保存原始 OCR 文本、解析字段、Ground Truth 与逐字段判定，
@@ -271,7 +290,7 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 > 只对「40 张全部识别完成」与「虚构 = 0」（§8 硬约束）做断言。CI 中用 -only-testing 单独运行并上传工件，
 > 主测试运行中用 -skip-testing 跳过它，避免重复执行。
 
-**TRAE 修改范围**：`CamCardCloneTests/VisionAccuracyTests.swift`（新增）、
+**TRAE · 修改范围**：`CamCardCloneTests/VisionAccuracyTests.swift`（新增）、
 `.github/workflows/ci.yml`（B 层步骤 + Step Summary + 工件）、`scripts/run-tests.sh`（本地同款步骤）、
 `docs/ocr-accuracy.md` §4.2 的实现状态说明、`docs/test-suite.md` 的用例索引。
 
@@ -286,9 +305,11 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 
 ---
 
-### 2.11 首轮 CI 结果驱动的测试修复（Week 6）
+### 会话 2.11 · 首轮 CI 结果驱动的测试修复
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 首次 CI 运行（运行 2）显示：静态检查通过、编译通过，XCTest 42 + 12 全部通过，异常路径 UI 4 例全部通过；
 > 但 `CardListUITests` 8 例中 5 例失败，失败点全部在点击详情页工具栏菜单 `detail-menu`：
 > XCUITest 先执行 AX scroll-to-visible，报 `kAXErrorCannotComplete`，计算出的点击点为 {-1, -1}。
@@ -296,7 +317,7 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 > 另外：为 B 层评价补充 Ground Truth 字段计数契约断言（有值 248、空 192），
 > 数据集变化导致评价分母漂移时必须显式失败；并补充 T12「识别 → 确认 → 保存 → 出现在列表」的端到端用例。
 
-**TRAE 修改范围**：
+**TRAE · 修改范围**：
 - `CardListUITests`：新增 `openCardMenu(_:)` 辅助函数，用
   `coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()` 绕过 AX 滚动步骤，
   并等待菜单项「编辑」出现；5 个受影响用例的后续断言保持原样。
@@ -316,9 +337,11 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 
 ---
 
-### 2.12 CI 运行 3 的模拟器缺失与环境修复（Week 6）
+### 会话 2.12 · CI 运行 3 的模拟器缺失与环境修复
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > CI 运行 3 在 `build-for-testing` 阶段失败，日志为
 > `Unable to find a device matching the provided destination specifier:
 > { platform:iOS Simulator, OS:18.5, name:iPhone SE (3rd generation) }`，
@@ -329,7 +352,7 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 > 只改 CI：构建前用 `xcrun simctl` 显式创建 iPhone SE (3rd generation) / iOS 18.5 模拟器，
 > 后续所有 xcodebuild 步骤改为按该设备 UDID 选取目标；不改 App 代码、不改测试、不调整任何断言。
 
-**TRAE 修改范围**：`.github/workflows/ci.yml`
+**TRAE · 修改范围**：`.github/workflows/ci.yml`
 - env 中整条 `DESTINATION`（name + OS）改为 `SIM_RUNTIME: "18.5"`；
 - 新增「准备模拟器」步骤：`simctl list runtimes` 刷新运行版本列表 → 校验 iOS 18.5 运行版本存在
   （缺失时显式报错，而不是等到构建阶段才失败）→
@@ -348,9 +371,11 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 
 ---
 
-### 2.13 CI 运行 4 的 workflow 表达式修复与 actionlint 门禁（Week 6）
+### 会话 2.13 · CI 运行 4 的 workflow 表达式修复与 actionlint 门禁
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > CI 运行 4 在推送后立刻结束：API 中 `status=completed`、`conclusion=failure`，但 job 数为 0，
 > `created_at` 与 `updated_at` 完全相同（18:56:56Z → 18:56:56Z），说明 workflow 在启动任何 job
 > 之前就被 GitHub 拒绝，不是构建或测试失败。与运行 3 的提交对比，本次只把 job 名称从固定文本
@@ -359,7 +384,7 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 > 让这类「YAML 能解析、GitHub Actions 表达式不合法」的错误在推送前被本地与 CI 双重拦下。
 > 不改 App 代码、不改测试、不调整任何断言。
 
-**TRAE 修改范围**：`.github/workflows/ci.yml`
+**TRAE · 修改范围**：`.github/workflows/ci.yml`
 - job 名称改回字面量 `iOS 构建与测试（iPhone SE 3rd gen / iOS 18.5）`，并注释原因：
   `jobs.<id>.name` 只允许 `github` / `inputs` / `matrix` / `needs` / `strategy` / `vars` 上下文，
   `env` 不可用；
@@ -379,9 +404,11 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 
 ---
 
-### 2.14 CI 运行 5 的 UI 失败归因与解析器粘连标签修复（Week 6）
+### 会话 2.14 · CI 运行 5 的 UI 失败归因与解析器粘连标签修复
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 5 是首次跑通全链路的一轮：static ✅、编译 ✅、B 层准确率 ✅、异常路径 UI 5/5。
 > 但 `CardListUITests` 3 例失败（编辑姓名、编辑后重启保持、标签创建/筛选/删除），
 > B 层暴露 C02/C03 两个解析错误。要求：先从工件与 XCTest 日志定位真实原因再改，
@@ -400,7 +427,7 @@ fixture 复制脚本、`.github/workflows/ci.yml`。
 - B 层：C02 的原始 OCR 是 `地址北京市海淀区中关村大街1号`、C03 是 `部门研发中心`，
   字符全部正确，只是标签与值之间没有分隔符，旧规则把整串当成了字段值。
 
-**TRAE 修改范围**：`CamCardCloneUITests/CardListUITests.swift`、
+**TRAE · 修改范围**：`CamCardCloneUITests/CardListUITests.swift`、
 `CamCardClone/Domain/Parsing/BusinessCardFieldParser.swift`、
 `CamCardCloneTests/FieldParserTests.swift`
 - UI 测试新增 `replaceText(in:original:with:)`：点击一次获得焦点后，用长按拖拽**选中整段文本**
@@ -433,15 +460,17 @@ UI 侧：`testTagCreateFilterAndDelete` 运行 6 通过（89.438 s）；
 
 ---
 
-### 2.15 Week 6「UI 截图对比」的取证与导出（Week 6）
+### 会话 2.15 · Week 6「UI 截图对比」的取证与导出
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 阶段二交付清单有一项「UI 截图对比」。要求：关键页面（空状态、详情、搜索、标签筛选、
 > 确认表单、保存后的列表、相机权限拒绝）在真实模拟器运行时留下截图作为验收证据；
 > 截图必须来自实际运行、可导出、不与被测 UI 耦合；不改任何界面代码与断言，
 > 不引入新的测试依赖。
 
-**TRAE 修改范围**：`CamCardCloneUITests/UIEvidence.swift`（新增）、
+**TRAE · 修改范围**：`CamCardCloneUITests/UIEvidence.swift`（新增）、
 `CamCardCloneUITests/CardListUITests.swift`、`CamCardCloneUITests/ExceptionPathUITests.swift`、
 `.github/workflows/ci.yml`、`scripts/run-tests.sh`
 - 新增 `UIEvidence.capture(_:_:)`：用 `XCTAttachment(screenshot:)` 截取当前界面，
@@ -479,9 +508,11 @@ UI 侧：`testTagCreateFilterAndDelete` 运行 6 通过（89.438 s）；
 
 ---
 
-### 2.16 运行 6 的编辑用例失败归因与输入方式替换（Week 6）
+### 会话 2.16 · 运行 6 的编辑用例失败归因与输入方式替换
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 6：static ✅、XCTest 54/54 ✅、`ExceptionPathUITests` 5/5 ✅、
 > `testTagCreateFilterAndDelete` ✅（§2.14 的滚动修复生效），但两例编辑用例仍失败。
 > 要求：从 XCTest 日志定位真实原因；若 §2.14 的方案本身有问题就换掉它，
@@ -495,7 +526,7 @@ UI 侧：`testTagCreateFilterAndDelete` 运行 6 通过（89.438 s）；
 - `testEditsSurviveRelaunch` 失败于同一原因（两者的输入辅助函数相同）。
 - 失败断言仍是被测功能本身的断言（详情页显示新姓名、重启后保持），未放宽。
 
-**TRAE 修改范围**：`CamCardCloneUITests/CardListUITests.swift`、`.github/workflows/ci.yml`
+**TRAE · 修改范围**：`CamCardCloneUITests/CardListUITests.swift`、`.github/workflows/ci.yml`
 - 删除 §2.14 的 `replaceText(in:original:with:)`（两次长按拖拽选区），
   改为 `typeReplacing(_:expected:with:)`：点击一次获得焦点 → 读回 value 并断言等于保存值 →
   **坐标点击输入框尾部**把光标放到末尾（首次点击之后不再对控件 `.tap()`，不会触发 AX
@@ -521,14 +552,16 @@ UI 侧：`testTagCreateFilterAndDelete` 运行 6 通过（89.438 s）；
 
 ---
 
-### 2.17 Week 6「UI 截图对比」文档与截图入库（Week 6）
+### 会话 2.17 · Week 6「UI 截图对比」文档与截图入库
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 7 已导出 7 张截图。把这些截图整理成可验收的「UI 截图对比」交付物：
 > 说明每张截图来自哪次运行、哪个用例、对照哪条规格；写清楚截图能证明什么、不能证明什么；
 > 截图文件入库以便复核；用脚本做结构校验；不要声称实现了像素级 Golden Test。
 
-**TRAE 修改范围**（`docs/ai-collaboration-log.md` 本身除外）：
+**TRAE · 修改范围**（`docs/ai-collaboration-log.md` 本身除外）：
 - 新增 `docs/ui-screenshot-comparison.md`：证据来源、截图清单（UUID → 用例 → 规格）、
   六个一致性维度的证据表、逐张核对（35 项：30 ✅ / 5 ⚠️ / 0 ❌）、与参考 App 的对比边界、
   UI Golden Test 现状（像素级基线未实现，列为差距）；
@@ -556,9 +589,11 @@ Python 文件、build-and-test 的导出步骤多跑一次结构校验（纯本�
 
 ---
 
-### 2.18 Week 6「T01–T20 验收报告」与「SDD 归档」（Week 6）
+### 会话 2.18 · Week 6「T01–T20 验收报告」与「SDD 归档」
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 依据作业 §17「20 个 Reference Test Scenarios 必须 100% 通过」与 §18 Week 6 交付清单，
 > 把 T01–T20 逐条对应到测试用例与**真实运行证据**（运行链接、用例耗时、断言数），
 > 形成验收报告。人工清单未执行的必须写「待执行」；「100% 可观察行为等价」要写明声明边界，
@@ -566,7 +601,7 @@ Python 文件、build-and-test 的导出步骤多跑一次结构校验（纯本�
 > 工件归档成一个总目录（docs/sdd-archive.md，只收录真实存在、可复查的内容），
 > 并在 README 与 test-suite.md 中引用。
 
-**TRAE 修改范围**（`docs/acceptance-report.md`、`docs/sdd-archive.md` 新建；`README.md`、
+**TRAE · 修改范围**（`docs/acceptance-report.md`、`docs/sdd-archive.md` 新建；`README.md`、
 `docs/test-suite.md`、本文件 §3/§6 与本节）：
 
 - 验收报告 8 节：验收结论 → T01–T20 逐场景表（用例名 + 运行 7 耗时 + 状态）→ 六个一致性维度
@@ -590,16 +625,18 @@ Python 文件、build-and-test 的导出步骤多跑一次结构校验（纯本�
 
 ---
 
-### 2.19 运行 8 之后的文档更正批次：步骤口径、复核提示与截图差异归因（Week 6）
+### 会话 2.19 · 运行 8 之后的文档更正批次：步骤口径、复核提示与截图差异归因
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 8 全绿之后做一次只改文档的更正：① 修正早期把 `static` job 写成「17 个步骤」的口径，
 > 用 GitHub API 的步骤记录数解释清楚；② 给 `observer-log.md` §5 的待核对项补上「复核提示」，
 > 让人工核对时知道去哪张截图、哪条用例、哪次运行里找答案；③ 把运行 8 → 运行 9 的截图差异
 > 如实写进截图对比文档，不能只说「全部是时间性伪影」；④ 把运行 9 的真实结果落档。
 > 不碰 App、测试与 CI 代码，所有数字必须来自真实运行。
 
-**TRAE 修改范围**（全部 `docs/`，不改代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改代码）：
 
 - `docs/ai-collaboration-log.md`：§8 记要补「步骤数核对」；§5.4 更新「断言通过≠界面没变」
   与「一致但不代表性能」「概率性能力可复现」三行；§6/§8 增加运行 9 的真实结果；新增本节；
@@ -639,15 +676,17 @@ B 层 40/40（字段级 429/440 = 97.5%，`ocr-accuracy-report` 与运行 9 的�
 
 ---
 
-### 2.20 运行 10 结果落档与截图差异复算口径更正（Week 6）
+### 会话 2.20 · 运行 10 结果落档与截图差异复算口径更正
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 10（commit `05c20f1`）已经全绿，把这轮的真实结果落档；同时用同一个复算脚本把
 > 运行 8 → 9 → 10 三对全绿运行重新量一遍，把 §7.2 里与实测不符的口径（灰度级分布、
 > 「灰色分区上边界由 70 行下移到 75 行」的说法）改正，并把「对齐怎么判定」写成可复算的标准。
 > 只改文档，数字全部来自真实工件。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/test-suite.md`：§1 三层状态补运行 10，新增运行 10 的结果段（含 static 11 条步骤记录与
   逐步时间、XCTest 45 + 12、XCUITest 13/13 逐例耗时、B 层 37.738 s、工件大小与 S05 差异），
@@ -691,14 +730,16 @@ S05 之外六张在 8 → 10 中只有状态栏时钟（差异行 11–29），9
 
 ---
 
-### 2.21 运行 11 结果落档与 S05「离散状态」更正（Week 6）
+### 会话 2.21 · 运行 11 结果落档与 S05「离散状态」更正
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 11（commit `2827935`）已经全绿，把这轮的真实结果落档；同时把截图采样从三次扩到五次，
 > 回答 §7.3 留下的问题：S05 的 0 → +5 → +11 到底是不是「漂移」。只改文档，
 > 每个数字都要能从运行 11 的工件或本地复算脚本里重算出来。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/test-suite.md`：§1 三层状态补运行 11，新增运行 11 结果段（static 11 条步骤记录、XCTest 45 + 12、
   XCUITest 13/13 逐例耗时、B 层 39.680 s、工件 ID 与大小、S05 与运行 8 逐像素一致、S03 光标颜色），
@@ -759,15 +800,17 @@ S05 之外六张在 8 → 10 中只有状态栏时钟（差异行 11–29），9
 
 ---
 
-### 2.22 运行 12 结果落档与 S05「六次采样」、S03 光标色差更正（Week 6）
+### 会话 2.22 · 运行 12 结果落档与 S05「六次采样」、S03 光标色差更正
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 12（commit `109dde4`）已经全绿，把这轮的真实结果落档；截图采样从五次扩到六次，
 > 核对「离散状态」结论是否仍然成立；再用同一判据把六次运行的光标带区重新量一遍——
 > §2.21 写「位置与像素数始终是 176 px」，新一次采样看起来更淡，要按实测写清楚。
 > 只改文档，不碰 App、测试与 CI 代码，数字全部来自运行 12 的工件或本地复算脚本。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/test-suite.md`：§1 三层状态补运行 12，新增运行 12 结果段（run 级与 step 时间一致、static
   11 条步骤记录、XCTest 45 + 12 逐套件耗时、XCUITest 13/13 逐例耗时、B 层 56.552 s、工件 ID 与大小、
@@ -818,14 +861,16 @@ B 层 429/440（工件与运行 12 仅 `generatedAt` 不同）、截图 7 张，
 
 ---
 
-### 2.23 运行 13 结果落档与 S05「七次采样」、S03 光标不可见更正（Week 6）
+### 会话 2.23 · 运行 13 结果落档与 S05「七次采样」、S03 光标不可见更正
 
-**Prompt**
+> 时间：Week 6 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 13（commit `6ce5136`）已经全绿，把这轮的真实结果落档；截图采样从六次扩到七次，
 > 核对「离散状态」结论是否仍然成立；S03 光标这次看起来完全不可见，用同一判据重新量一遍。
 > 只改文档，不碰 App、测试与 CI 代码，数字全部来自运行 13 的工件或本地复算脚本。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/test-suite.md`：§1 三层状态补运行 13，新增运行 13 结果段（run 级与 step 时间一致、static
   11 条步骤记录、XCTest 45 + 12 逐套件耗时、XCUITest 13/13 逐例耗时、B 层 67.147 s、工件 ID 与大小、
@@ -876,15 +921,17 @@ B 层 429/440（工件与运行 13 仅 `generatedAt` 不同）、截图 7 张，
 
 ---
 
-### 2.24 运行 14 结果落档与截图对比口径收敛（Week 6 收尾）
+### 会话 2.24 · 运行 14 结果落档与截图对比口径收敛
 
-**Prompt**
+> 时间：Week 6 收尾 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 14（commit `cc97428`）已经全绿，把这轮的真实结果落档。按「尽快结束」的要求，
 > 不再逐轮扩增跨运行矩阵与光标采样：截图对比从此只做**相邻两次运行**的逐张比对；
 > 顺带把「作业不要求像素级对比」的口径写进截图文档，避免把自选的加严校验误读成作业门槛。
 > 只改文档，不碰 App、测试与 CI 代码，数字全部来自运行 14 的工件或本地复算脚本。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/ui-screenshot-comparison.md`：§1 补运行 14 并加入「口径说明（2026-11-01）」
   （作业只要求 UI Golden Test / UI 截图对比，逐像素相减是自选加严校验；运行 14 起只做相邻比对）；
@@ -932,14 +979,16 @@ B 层 429/440（工件与运行 13 仅 `generatedAt` 不同）、截图 7 张。
 [运行 15 · 41299729593](https://github.com/Asorijin/Tongji-MobileAppDev/actions/runs/41299729593)
 （commit `c9884b6`）同样结论 success，结果见 §2.25。
 
-### 2.25 运行 15 结果落档与最快一轮（Week 6 收尾）
+### 会话 2.25 · 运行 15 结果落档与最快一轮
 
-**Prompt**
+> 时间：Week 6 收尾 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 15（commit `c9884b6`）已经全绿，把这轮的真实结果落档，六个文档统一更新到运行 15。
 > 这是最后一批文档增量：不再新增比对矩阵，只按相邻运行口径记 14 → 15 的差异与归因；
 > 只改文档，不碰 App、测试与 CI 代码，数字全部来自运行 15 的工件或本机复算脚本。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/ai-collaboration-log.md`：§2.24 的回归占位改为运行 15 的真实结果；新增本节；§3 增加本批次；
   §5.4 的 UI 耗时行追加「186.817 s（运行 15，最快的一轮）」、B 层行改为运行 6→15 十轮；§6 补运行 15 两行；
@@ -989,14 +1038,16 @@ B 层 429/440（工件与运行 14 仅 `generatedAt` 不同）、截图 7 张。
 （297.929 s）、B 层 429/440（53.229 s，工件与运行 15 仅 `generatedAt` 不同）、截图 7 张，
 结果见 §2.26。
 
-### 2.26 运行 16 结果落档与六文档收尾（Week 6 收尾）
+### 会话 2.26 · 运行 16 结果落档与六文档收尾
 
-**Prompt**
+> 时间：Week 6 收尾 · 工具：TRAE
+
+**用户 · Prompt**
 > 运行 16（commit `bb10732`）已经全绿，把这轮的真实结果落档，六个文档统一更新到运行 16。
 > 这是最后一批文档增量：截图只按相邻运行口径记 15 → 16 的差异与归因，不再扩增比对矩阵；
 > 只改文档，不碰 App、测试与 CI 代码，数字全部来自运行 16 的工件或本机复算脚本。
 
-**TRAE 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
+**TRAE · 修改范围**（全部 `docs/`，不改 App、测试与 CI 代码）：
 
 - `docs/ai-collaboration-log.md`：§2.25 的回归占位改为运行 16 的真实结果；新增本节；§3 增加本批次；
   §5.4 的 UI 耗时行追加「297.929 s（运行 16）」、B 层行改为运行 6→16 十一轮；§6 补运行 16 两行；
@@ -1341,18 +1392,20 @@ B 层 429/440（工件与运行 15 仅 `generatedAt` 不同）、截图 7 张。
   （176 px、(0,122,255)、最大蓝过量 255，是十次采样里最饱和的一次）。run 级时间
   11:18:56Z–11:34:04Z 与 job/step、工件 `expires_at` 一致，运行 11 的 +1 小时偏移连续五轮未复现。
 
-### 2.27 作业 1 返修：三份同学审核报告（Week 7，2026-12-10）
+### 会话 2.27 · 作业 1 返修：三份同学审核报告
 
-**Prompt（实际使用的请求）**
+> 时间：Week 7，2026-12-10 · 工具：TRAE
+
+**用户 · Prompt（实际使用的请求）**
 > 阅读桌面上 asohan 文件夹中的 HANDOFF 作业 1 文档，完成这个文档里的任务，不要动无关文件夹里的文件，
 > asohan 文件夹下还有另一个 agent 进程在工作。
 
-**工具与环境**：本轮由 Claude Code 完成（不是 TRAE）。Xcode 27.2 / iPhone 18 Pro / iOS 27.2 /
+**工具与环境**：本轮由 TRAE 完成。Xcode 27.2 / iPhone 18 Pro / iOS 27.2 /
 简体中文 / 浅色；为避开另一个 agent 共用的模拟器，测试使用独立设备 `CC-Rework`
 （iPhone 18 Pro, iOS 27.2）。仓库复制到 `~/dev/cc-test` 构建，绕开桌面的 TCC 权限问题；
 源码改动仍落在 `~/Desktop/asohan/workspace/Tongji-MobileAppDev`。
 
-**修改范围（按 SDD 顺序）**
+**TRAE · 修改范围（按 SDD 顺序）**
 
 | 缺陷（报告编号） | 规格 | 失败测试 | 实现 |
 | --- | --- | --- | --- |

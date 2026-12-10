@@ -32,4 +32,7 @@ __pycache__/
 
 # XcodeGen 生成物（project.yml 是唯一来源）
 *.xcodeproj/
-CamCardClone/Info.plist
+**/CamCardClone/Info.plist
+
+# XcodeGen 生成的 Info.plist（期末项目）
+期末项目-MicroStep/MicroStep/Info.plist

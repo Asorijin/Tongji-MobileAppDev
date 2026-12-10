@@ -64,9 +64,9 @@ jobs:
           /tmp/actionlint -version
           /tmp/actionlint -no-color -shellcheck="" -pyflakes="" .github/workflows/ci.yml
       - name: 校验合成名片数据集（Ground Truth / 图像完整性 / 字段契约）
-        run: python scripts/verify_test_cards.py
+        run: python 作业1-CamCardClone/scripts/verify_test_cards.py
       - name: 校验 Python 脚本可解析
-        run: python -m py_compile scripts/make_test_cards.py scripts/verify_test_cards.py scripts/verify_ui_screenshots.py
+        run: python -m py_compile 作业1-CamCardClone/scripts/make_test_cards.py 作业1-CamCardClone/scripts/verify_test_cards.py 作业1-CamCardClone/scripts/verify_ui_screenshots.py
 
   build-and-test:
     # job 名称不能用 ${{ env.* }}（GitHub 只允许 github/inputs/matrix/needs/strategy/vars 上下文），
@@ -75,6 +75,9 @@ jobs:
     needs: static
     runs-on: macos-15
     timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: 作业1-CamCardClone
     steps:
       - uses: actions/checkout@v4
 
@@ -105,7 +108,7 @@ jobs:
         id: xcodegen-cache
         uses: actions/cache@v4
         with:
-          path: .tools/xcodegen
+          path: 作业1-CamCardClone/.tools/xcodegen
           key: xcodegen-${{ env.XCODEGEN_VERSION }}-macos15
 
       - name: 安装 XcodeGen ${{ env.XCODEGEN_VERSION }}
@@ -177,7 +180,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-simulator
-          path: build/app-simulator/CamCardClone-simulator.zip
+          path: 作业1-CamCardClone/build/app-simulator/CamCardClone-simulator.zip
           retention-days: 30
           if-no-files-found: ignore
 
@@ -225,8 +228,8 @@ jobs:
         with:
           name: ocr-accuracy-report
           path: |
-            build/ocr-accuracy-report.md
-            build/ocr-accuracy-report.json
+            作业1-CamCardClone/build/ocr-accuracy-report.md
+            作业1-CamCardClone/build/ocr-accuracy-report.json
           retention-days: 30
           if-no-files-found: ignore
 
@@ -262,7 +265,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ui-screenshots
-          path: build/ui-screenshots
+          path: 作业1-CamCardClone/build/ui-screenshots
           retention-days: 30
           if-no-files-found: ignore
 
@@ -282,8 +285,8 @@ jobs:
         with:
           name: build-logs-and-results
           path: |
-            build/*.log
-            build/TestResults.xcresult
-            build/ui-screenshots
+            作业1-CamCardClone/build/*.log
+            作业1-CamCardClone/build/TestResults.xcresult
+            作业1-CamCardClone/build/ui-screenshots
           retention-days: 7
           if-no-files-found: ignore

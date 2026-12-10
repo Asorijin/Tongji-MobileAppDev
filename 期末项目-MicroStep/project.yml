@@ -1,0 +1,77 @@
+name: MicroStep
+options:
+  bundleIdPrefix: com.asohan
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    CODE_SIGNING_ALLOWED: NO
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  MicroStep:
+    type: application
+    platform: iOS
+    sources:
+      - path: MicroStep
+    info:
+      path: MicroStep/Info.plist
+      properties:
+        CFBundleDisplayName: 微步
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSPhotoLibraryAddUsageDescription: 用于把周报海报保存到相册
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asohan.microstep
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+
+  MicroStepTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MicroStepTests
+    dependencies:
+      - target: MicroStep
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.asohan.microstep.tests
+
+  MicroStepUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MicroStepUITests
+    dependencies:
+      - target: MicroStep
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.asohan.microstep.uitests
+        TEST_TARGET_NAME: MicroStep
+
+schemes:
+  MicroStep:
+    build:
+      targets:
+        MicroStep: all
+        MicroStepTests: [test]
+        MicroStepUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: MicroStepTests
+          parallelizable: false
+        - name: MicroStepUITests
+          parallelizable: false
