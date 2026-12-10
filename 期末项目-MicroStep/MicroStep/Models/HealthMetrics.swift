@@ -10,16 +10,21 @@ enum HealthMetrics {
         min(max(value, range.lowerBound), range.upperBound)
     }
 
-    /// 连续打卡天数：从今天（或昨天）往前数，允许今天还没打卡。
+    /// 连续打卡天数：只统计标记为“已完成”的连续天数。
+    /// 今天未完成时从昨天开始数（不把日常待完成当成断签）；
+    /// 任何一天取消完成，链条就在那一天断开。
     static func streak(entries: [DailyEntry], today: Date = Date(), calendar: Calendar = .current) -> Int {
-        let days = Set(entries.map { calendar.startOfDay(for: $0.day) })
+        let byDay = Dictionary(
+            entries.map { (calendar.startOfDay(for: $0.day), $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
         var cursor = calendar.startOfDay(for: today)
-        if !days.contains(cursor) {
+        if byDay[cursor]?.adviceCompleted != true {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: cursor) else { return 0 }
             cursor = yesterday
         }
         var count = 0
-        while days.contains(cursor) {
+        while let entry = byDay[cursor], entry.adviceCompleted {
             count += 1
             guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
             cursor = previous

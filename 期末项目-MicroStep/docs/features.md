@@ -194,7 +194,7 @@ DailyEntry[] ──HealthMetrics.modelFeatures──▶ [7 个 Double]
 **功能表现**
 
 - 「我的」页列出三个档案（熬夜备考学生 / 久坐实习新人 / 规律作息用户），当前项打勾。
-- 切换会**替换本地记录**（清空后写入该档案 20 天），并清空当前建议。
+- 切换会**替换本地记录**（清空后写入该档案 20 天）；往日默认已完成并带建议方向，今天保持待完成。
 - 同一套模型对不同档案给出不同类别：补觉 97% / 活动 87% / 维持 99%。
 
 **实现**：`Models/Persona.swift`、`Services/HealthStore.swift:apply(persona:)`、`Resources/sample_data.json`、`Tools/make_sample_data.py`
@@ -279,7 +279,7 @@ DailyEntry[] ──HealthMetrics.modelFeatures──▶ [7 个 Double]
 
 **实现**：`Features/Today/HistoryView.swift`、`Features/Today/TodayView.swift`（`streak-badge` 按钮）、`Services/HealthStore.swift:entry(on:)`
 
-**原理**：面板从 `HealthStore.entries` 取最近的 20 条（按日期倒序）；详情页只读渲染 `DailyEntry`，不提供编辑控件。天数为 0 时徽标不显示。
+**原理**：面板从 `HealthStore.entries` 取最近的 20 条（按日期倒序）；详情页只读渲染 `DailyEntry`，不提供编辑控件。天数为 0 时徽标不显示。连续天数只统计标记为已完成的连续日期，任何一天取消完成都会在该日期断开。
 
 **边界与测试**：没有记录时显示空状态；测试：`testHistorySheetAndDeveloperMode`。
 

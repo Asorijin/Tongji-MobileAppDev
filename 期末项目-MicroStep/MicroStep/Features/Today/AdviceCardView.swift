@@ -4,7 +4,7 @@ struct AdviceCardView: View {
     @EnvironmentObject private var env: AppEnvironment
 
     let advice: Advice
-    let usedModel: Bool
+    let badge: String
     var onComplete: () -> Void
     var onSpeak: () -> Void
     var onStop: () -> Void
@@ -21,7 +21,7 @@ struct AdviceCardView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(tint)
                 Spacer()
-                Text(usedModel ? "AI 置信度 \(Int(advice.confidence * 100))%" : "规则回退")
+                Text(badge)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

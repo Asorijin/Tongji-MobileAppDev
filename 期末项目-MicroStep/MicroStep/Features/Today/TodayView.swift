@@ -6,6 +6,7 @@ struct TodayView: View {
     @State private var draft: DailyEntry?
     @State private var advice: Advice?
     @State private var usedModel = false
+    @State private var adviceRestored = false
     @State private var isGenerating = false
     @State private var showHistory = false
 
@@ -20,7 +21,7 @@ struct TodayView: View {
                         }
                         generateButton
                         if let advice {
-                            AdviceCardView(advice: advice, usedModel: usedModel) {
+                            AdviceCardView(advice: advice, badge: badgeText) {
                                 complete(advice)
                             } onSpeak: {
                                 env.speech.speak(advice.spokenText)
@@ -129,6 +130,11 @@ struct TodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
+    }
+
+    private var badgeText: String {
+        if adviceRestored { return "当日建议 · 已记录" }
+        return usedModel ? "AI 置信度 \(Int((advice?.confidence ?? 0) * 100))%" : "规则回退"
     }
 
     private var streak: Int {
@@ -339,6 +345,7 @@ struct TodayView: View {
             env.store.upsert(entry)
             draft = env.store.entry(on: env.currentDay)
             advice = result
+            adviceRestored = false
             self.usedModel = usedModel
             isGenerating = false
         }
@@ -359,7 +366,23 @@ struct TodayView: View {
     }
 
     private func loadDraft() {
-        draft = env.store.entry(on: env.currentDay) ?? DailyEntry(day: env.currentDay)
+        let entry = env.store.entry(on: env.currentDay)
+        draft = entry ?? DailyEntry(day: env.currentDay)
+        // 往日记录默认已经生成过建议：切换日期时直接还原，不需要再点生成。
+        if let entry, let raw = entry.adviceFocus, let focus = Advice.Focus(rawValue: raw) {
+            advice = AdviceEngine.make(
+                focus: focus,
+                confidence: 0,
+                entries: env.store.entries,
+                today: env.currentDay,
+                weather: env.weather
+            )
+            adviceRestored = true
+            usedModel = false
+        } else {
+            advice = nil
+            adviceRestored = false
+        }
     }
 
     private func moodWord(_ score: Int) -> String {

@@ -74,9 +74,10 @@ final class HealthStore: ObservableObject {
     /// 切换案例档案：清空现有记录，写入该档案的 20 天数据。
     func apply(persona: Persona) {
         let today = calendar.startOfDay(for: Date())
-        entries = persona.days.compactMap { day in
-            guard let date = calendar.date(byAdding: .day, value: day.offset, to: today) else { return nil }
-            return DailyEntry(
+        var built: [DailyEntry] = []
+        for day in persona.days.sorted(by: { $0.offset < $1.offset }) {
+            guard let date = calendar.date(byAdding: .day, value: day.offset, to: today) else { continue }
+            var entry = DailyEntry(
                 day: date,
                 sleepHours: day.sleepHours,
                 sedentaryHours: day.sedentaryHours,
@@ -85,7 +86,14 @@ final class HealthStore: ObservableObject {
                 steps: day.steps,
                 lateNight: day.lateNight
             )
+            if day.offset < 0 {
+                // 往日数据视为已经完成过打卡，并保留当天的建议方向
+                entry.adviceCompleted = true
+                entry.adviceFocus = AdviceEngine.ruleBasedFocus(entries: built + [entry], today: date).rawValue
+            }
+            built.append(entry)
         }
+        entries = built
         activePersonaID = persona.id
         save()
     }
