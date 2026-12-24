@@ -106,7 +106,7 @@ DailyEntry { id, day, sleepHours, sedentaryHours, waterCups, mood(1...5), steps,
 
 | 指标 | 定义 |
 |---|---|
-| 连续天数 | 从今天（今天没记录则从昨天）往前连续有记录的天数 |
+| 连续天数 | 从今天往前连续标记为「已完成」的天数；今天未完成（无记录或已取消）时为 0，中间任何一天取消完成即断开 |
 | 近 7 日窗口 | `[今天-6, 今天]`，升序，缺日不补 |
 | 雷达 | 睡眠/8、步数/10k、饮水/8、心情/5、1-久坐/10，截断到 0...1 |
 | 模型特征 | 7 维，顺序见 §6 |
@@ -134,8 +134,8 @@ DailyEntry { id, day, sleepHours, sedentaryHours, waterCups, mood(1...5), steps,
 
 | 编号 | 场景 | 测试 |
 |---|---|---|
-| A1 | 连续 3 天有记录（含今天）→ 连续天数为 3 | `HealthMetricsTests.testStreakCountsConsecutiveDaysIncludingToday` |
-| A2 | 今天尚未记录，从昨天起连续 2 天 → 2 | `testStreakAllowsMissingToday` |
+| A1 | 连续 3 天已完成（含今天）→ 连续天数为 3 | `HealthMetricsTests.testStreakCountsConsecutiveDaysIncludingToday` |
+| A2 | 今天未完成（无记录或已取消）→ 0；中间一天未完成即断开，只统计已完成的连续日期 | `testStreakRequiresTodayCompleted` |
 | A3 | 近 7 日窗口只含 7 天内记录且升序 | `testRecentReturnsAscendingWindow` |
 | A4 | 超范围输入被截断到 0...1 | `testRadarClampsToUnitRange` |
 | A5 | 模型特征顺序与长度固定为 7 | `testModelFeaturesUseExpectedOrder` |
@@ -151,6 +151,8 @@ DailyEntry { id, day, sleepHours, sedentaryHours, waterCups, mood(1...5), steps,
 | U6 | 播报后按钮变“停止播报”，点击后复位 | `testSpeakButtonTogglesStopState` |
 | U7 | 海报生成后有“重新生成”，点击缩略图可全屏预览 | `testWeeklyReportRendersRadarAndPoster` |
 | U8 | 点天数打开往日记录；开启开发者模式后出现日期控件 | `testHistorySheetAndDeveloperMode` |
+| U9 | 开发者模式下可取消打卡回到待完成 | `testDeveloperModeAllowsUndoCompletion` |
+| U10 | 开发者模式切换日期后显示已有建议 | `testDeveloperModeShowsStoredAdviceAfterDateSwitch` |
 
 ---
 

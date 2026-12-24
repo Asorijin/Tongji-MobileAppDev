@@ -14,13 +14,26 @@ final class HealthMetricsTests: XCTestCase {
     }
 
     func testStreakCountsConsecutiveDaysIncludingToday() {
-        let entries = [entry(daysAgo: 0), entry(daysAgo: 1), entry(daysAgo: 2), entry(daysAgo: 4)]
+        let entries = [
+            entry(daysAgo: 0, completed: true),
+            entry(daysAgo: 1, completed: true),
+            entry(daysAgo: 2, completed: true),
+            entry(daysAgo: 4, completed: true),
+        ]
         XCTAssertEqual(HealthMetrics.streak(entries: entries), 3)
     }
 
-    func testStreakAllowsMissingToday() {
-        let entries = [entry(daysAgo: 1), entry(daysAgo: 2)]
-        XCTAssertEqual(HealthMetrics.streak(entries: entries), 2)
+    func testStreakRequiresTodayCompleted() {
+        // 今天未完成（含无记录）按 0 计，不把昨天的连续天数显示成今天
+        let missingToday = [entry(daysAgo: 1, completed: true), entry(daysAgo: 2, completed: true)]
+        XCTAssertEqual(HealthMetrics.streak(entries: missingToday), 0)
+        // 只统计标记为已完成的连续日期，中间任何一天取消完成都会断开
+        let broken = [
+            entry(daysAgo: 0, completed: true),
+            entry(daysAgo: 1, completed: false),
+            entry(daysAgo: 2, completed: true),
+        ]
+        XCTAssertEqual(HealthMetrics.streak(entries: broken), 1)
     }
 
     func testRecentReturnsAscendingWindow() {
@@ -42,13 +55,13 @@ final class HealthMetricsTests: XCTestCase {
     }
 
     func testModelFeaturesUseExpectedOrder() {
-        let entries = [entry(daysAgo: 0, sleep: 6, sedentary: 9, water: 4, mood: 2, steps: 5000, lateNight: true)]
+        let entries = [entry(daysAgo: 0, sleep: 6, sedentary: 9, water: 4, mood: 2, steps: 5000, lateNight: true, completed: true)]
         let features = HealthMetrics.modelFeatures(entries: entries)
         XCTAssertEqual(features.count, 7)
         XCTAssertEqual(features[0], 6, accuracy: 0.001)   // 近 7 日平均睡眠
         XCTAssertEqual(features[1], 9, accuracy: 0.001)   // 今日久坐
         XCTAssertEqual(features[5], 1, accuracy: 0.001)   // 熬夜次数
-        XCTAssertEqual(features[6], 1, accuracy: 0.001)   // 连续打卡
+        XCTAssertEqual(features[6], 1, accuracy: 0.001)   // 连续打卡（今天已完成）
     }
 
     func testWeeklyInsightMentionsLateNights() {
